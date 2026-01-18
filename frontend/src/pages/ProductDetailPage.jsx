@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Star, Heart, ShoppingCart, Share2, Truck, Shield, RotateCcw } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { products } from '../mockData';
+import { getProduct, getProducts, addToCart as addToCartAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
 
 const ProductDetailPage = () => {
