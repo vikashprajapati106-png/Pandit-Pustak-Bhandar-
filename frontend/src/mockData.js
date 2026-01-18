@@ -311,36 +311,36 @@ export const products = [
 ];
 
 export const categories = [
-  { id: 1, name: "Fiction", icon: "📚" },
-  { id: 2, name: "Non-Fiction", icon: "📖" },
-  { id: 3, name: "Business & Finance", icon: "💼" },
-  { id: 4, name: "Self Help", icon: "🌟" },
-  { id: 5, name: "Children's Books", icon: "🧸" },
-  { id: 6, name: "Educational", icon: "🎓" },
-  { id: 7, name: "Comics", icon: "🦸" },
+  { id: 1, name: "Books", icon: "📚" },
+  { id: 2, name: "Stationery", icon: "✏️" },
+  { id: 3, name: "Writing Instruments", icon: "🖊️" },
+  { id: 4, name: "Notebooks & Diaries", icon: "📓" },
+  { id: 5, name: "Geometry & Art", icon: "📐" },
+  { id: 6, name: "Office Supplies", icon: "📎" },
+  { id: 7, name: "Combo Packs", icon: "🎁" },
   { id: 8, name: "Bestsellers", icon: "🔥" }
 ];
 
 export const banners = [
   {
     id: 1,
-    title: "Mega Book Sale",
-    subtitle: "Up to 50% OFF on bestsellers",
+    title: "बड़ी बचत!",
+    subtitle: "Books & Stationery पर 50% तक की छूट",
     bgColor: "from-blue-600 to-blue-800",
     image: "https://images.unsplash.com/photo-1616687551818-a9218cddd2dc?crop=entropy&cs=srgb&fm=jpg&w=1200&q=85"
   },
   {
     id: 2,
-    title: "New Arrivals",
-    subtitle: "Discover the latest releases",
-    bgColor: "from-purple-600 to-purple-800",
-    image: "https://images.unsplash.com/photo-1619872553215-8ac017d003f4?crop=entropy&cs=srgb&fm=jpg&w=1200&q=85"
+    title: "Student Special",
+    subtitle: "Complete stationery kits at best prices",
+    bgColor: "from-green-600 to-green-800",
+    image: "https://images.unsplash.com/photo-1654931800100-2ecf6eee7c64"
   },
   {
     id: 3,
-    title: "Children's Special",
-    subtitle: "Exciting books for young readers",
-    bgColor: "from-green-600 to-green-800",
-    image: "https://images.unsplash.com/photo-1629992101753-56d196c8aabb?crop=entropy&cs=srgb&fm=jpg&w=1200&q=85"
+    title: "New Arrivals",
+    subtitle: "Latest books and premium stationery",
+    bgColor: "from-purple-600 to-purple-800",
+    image: "https://images.unsplash.com/photo-1619872553215-8ac017d003f4?crop=entropy&cs=srgb&fm=jpg&w=1200&q=85"
   }
 ];
