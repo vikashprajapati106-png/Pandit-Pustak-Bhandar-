@@ -9,8 +9,49 @@ import { toast } from '../hooks/use-toast';
 const ProductDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = products.find((p) => p.id === parseInt(id));
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    const fetchProductData = async () => {
+      try {
+        setLoading(true);
+        // Fetch main product
+        const productData = await getProduct(parseInt(id));
+        setProduct(productData);
+
+        // Fetch related products from same category
+        const allProducts = await getProducts({ category: productData.category });
+        const related = allProducts.filter(p => p.id !== productData.id).slice(0, 6);
+        setRelatedProducts(related);
+      } catch (error) {
+        console.error('Error loading product:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load product details.",
+          variant: "destructive"
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProductData();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F1F3F6]">
+        <Header />
+        <div className="max-w-7xl mx-auto px-4 py-16 text-center">
+          <h2 className="text-2xl font-bold text-gray-800">Loading...</h2>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!product) {
     return (
