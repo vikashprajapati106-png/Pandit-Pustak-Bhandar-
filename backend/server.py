@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Query
+from fastapi import FastAPI, APIRouter, HTTPException, Query, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,9 +7,14 @@ import os
 import logging
 from pathlib import Path
 from typing import List, Optional
-from models import Product, ProductCreate, Cart, AddToCartRequest, UpdateCartRequest, Category
+from models import (
+    Product, ProductCreate, Cart, AddToCartRequest, UpdateCartRequest, 
+    Category, UserCreate, UserLogin, User, Token
+)
 from seed_data import products_seed, categories_seed
 from datetime import datetime
+from auth import get_password_hash, verify_password, create_access_token, verify_token
+import uuid
 
 
 ROOT_DIR = Path(__file__).parent
