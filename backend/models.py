@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional
 from datetime import datetime
 
@@ -62,3 +62,28 @@ class Category(BaseModel):
     id: int
     name: str
     icon: str
+
+# User Models
+class UserBase(BaseModel):
+    email: EmailStr
+    name: str
+    phone: Optional[str] = None
+
+class UserCreate(UserBase):
+    password: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class User(UserBase):
+    id: str
+    createdAt: datetime = Field(default_factory=datetime.utcnow)
+    isActive: bool = True
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    email: Optional[str] = None
