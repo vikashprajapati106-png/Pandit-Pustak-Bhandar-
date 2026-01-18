@@ -1,7 +1,6 @@
 import React from 'react';
-import { categories } from '../mockData';
 
-const CategoryNav = ({ selectedCategory, onCategorySelect }) => {
+const CategoryNav = ({ selectedCategory, onCategorySelect, categories = [] }) => {
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4">
@@ -15,7 +14,7 @@ const CategoryNav = ({ selectedCategory, onCategorySelect }) => {
             }`}
           >
             <span className="text-lg">🏠</span>
-            <span className="font-medium">All Books</span>
+            <span className="font-medium">All Products</span>
           </button>
           {categories.map((category) => (
             <button
