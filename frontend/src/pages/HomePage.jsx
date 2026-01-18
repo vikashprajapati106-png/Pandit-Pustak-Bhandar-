@@ -5,7 +5,7 @@ import CategoryNav from '../components/CategoryNav';
 import BannerCarousel from '../components/BannerCarousel';
 import ProductCard from '../components/ProductCard';
 import Footer from '../components/Footer';
-import { books } from '../mockData';
+import { products } from '../mockData';
 import { toast } from '../hooks/use-toast';
 
 const HomePage = () => {
@@ -14,24 +14,26 @@ const HomePage = () => {
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
 
-  const filteredBooks = selectedCategory
-    ? books.filter((book) => book.category === selectedCategory)
-    : books;
+  const filteredProducts = selectedCategory
+    ? products.filter((product) => 
+        product.category === selectedCategory || product.subcategory === selectedCategory
+      )
+    : products;
 
-  const handleAddToCart = (book) => {
-    setCart([...cart, book]);
+  const handleAddToCart = (product) => {
+    setCart([...cart, product]);
     toast({
-      title: "Added to Cart!",
-      description: `${book.title} has been added to your cart.`,
+      title: "कार्ट में जोड़ा गया!",
+      description: `${product.title} आपके कार्ट में जोड़ दिया गया है।`,
     });
   };
 
-  const handleAddToWishlist = (book) => {
-    if (!wishlist.find((item) => item.id === book.id)) {
-      setWishlist([...wishlist, book]);
+  const handleAddToWishlist = (product) => {
+    if (!wishlist.find((item) => item.id === product.id)) {
+      setWishlist([...wishlist, product]);
       toast({
-        title: "Added to Wishlist!",
-        description: `${book.title} has been added to your wishlist.`,
+        title: "Wishlist में जोड़ा गया!",
+        description: `${product.title} आपकी wishlist में जोड़ दिया गया है।`,
       });
     }
   };
@@ -51,19 +53,19 @@ const HomePage = () => {
         {/* Category Title */}
         <div className="mt-8 mb-6">
           <h2 className="text-2xl font-bold text-gray-800">
-            {selectedCategory ? selectedCategory : 'All Books'}
+            {selectedCategory ? selectedCategory : 'All Products'}
           </h2>
           <p className="text-gray-600 mt-1">
-            {filteredBooks.length} books available
+            {filteredProducts.length} products available
           </p>
         </div>
 
         {/* Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredBooks.map((book) => (
+          {filteredProducts.map((product) => (
             <ProductCard
-              key={book.id}
-              book={book}
+              key={product.id}
+              product={product}
               onAddToCart={handleAddToCart}
               onAddToWishlist={handleAddToWishlist}
             />
@@ -71,9 +73,9 @@ const HomePage = () => {
         </div>
 
         {/* No Results */}
-        {filteredBooks.length === 0 && (
+        {filteredProducts.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-gray-600 text-lg">No books found in this category.</p>
+            <p className="text-gray-600 text-lg">No products found in this category.</p>
           </div>
         )}
       </main>
