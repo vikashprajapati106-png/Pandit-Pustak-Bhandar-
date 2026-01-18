@@ -1,4 +1,5 @@
-export const books = [
+export const products = [
+  // Books
   {
     id: 1,
     title: "The Psychology of Money",
@@ -9,10 +10,12 @@ export const books = [
     rating: 4.5,
     reviewCount: 12453,
     image: "https://images.unsplash.com/photo-1592496431122-2349e0fbc666?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwxfHxib29rJTIwY292ZXJzfGVufDB8fHx8MTc2ODcxMzExOXww&ixlib=rb-4.1.0&q=85",
-    category: "Business & Finance",
+    category: "Books",
+    subcategory: "Business & Finance",
     description: "Timeless lessons on wealth, greed, and happiness",
     inStock: true,
-    bestseller: true
+    bestseller: true,
+    type: "book"
   },
   {
     id: 2,
