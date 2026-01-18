@@ -3,21 +3,21 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Star, Heart, ShoppingCart, Share2, Truck, Shield, RotateCcw } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { books } from '../mockData';
+import { products } from '../mockData';
 import { toast } from '../hooks/use-toast';
 
 const ProductDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const book = books.find((b) => b.id === parseInt(id));
+  const product = products.find((p) => p.id === parseInt(id));
   const [quantity, setQuantity] = useState(1);
 
-  if (!book) {
+  if (!product) {
     return (
       <div className="min-h-screen bg-[#F1F3F6]">
         <Header />
         <div className="max-w-7xl mx-auto px-4 py-16 text-center">
-          <h2 className="text-2xl font-bold text-gray-800">Book not found</h2>
+          <h2 className="text-2xl font-bold text-gray-800">Product not found</h2>
           <button
             onClick={() => navigate('/')}
             className="mt-4 bg-[#1F74BA] text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
@@ -32,15 +32,15 @@ const ProductDetailPage = () => {
 
   const handleAddToCart = () => {
     toast({
-      title: "Added to Cart!",
-      description: `${quantity} x ${book.title} added to your cart.`,
+      title: "कार्ट में जोड़ा गया!",
+      description: `${quantity} x ${product.title} आपके कार्ट में जोड़ दिया गया है।`,
     });
   };
 
   const handleBuyNow = () => {
     toast({
-      title: "Proceeding to Checkout",
-      description: "Redirecting to payment page...",
+      title: "Checkout की ओर बढ़ रहे हैं",
+      description: "Payment page पर भेजा जा रहा है...",
     });
     setTimeout(() => navigate('/cart'), 1000);
   };
@@ -56,8 +56,8 @@ const ProductDetailPage = () => {
             <div className="flex justify-center items-start">
               <div className="sticky top-24">
                 <img
-                  src={book.image}
-                  alt={book.title}
+                  src={product.image}
+                  alt={product.title}
                   className="w-full max-w-md h-auto rounded-lg shadow-xl"
                 />
                 <div className="flex gap-4 mt-6">
@@ -75,36 +75,38 @@ const ProductDetailPage = () => {
 
             {/* Right: Details */}
             <div>
-              {book.bestseller && (
+              {product.bestseller && (
                 <span className="inline-block bg-[#F09120] text-white text-sm font-bold px-4 py-1 rounded-full mb-4">
                   Bestseller
                 </span>
               )}
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{book.title}</h1>
-              <p className="text-lg text-gray-600 mb-4">by {book.author}</p>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">{product.title}</h1>
+              <p className="text-lg text-gray-600 mb-4">
+                by {product.type === 'book' ? product.author : product.brand}
+              </p>
 
               {/* Rating */}
               <div className="flex items-center mb-6">
                 <div className="flex items-center bg-green-600 text-white text-sm px-3 py-1 rounded">
-                  <span className="font-semibold">{book.rating}</span>
+                  <span className="font-semibold">{product.rating}</span>
                   <Star className="w-4 h-4 ml-1 fill-current" />
                 </div>
                 <span className="text-sm text-gray-600 ml-3">
-                  {book.reviewCount.toLocaleString()} ratings & reviews
+                  {product.reviewCount.toLocaleString()} ratings & reviews
                 </span>
               </div>
 
               {/* Price */}
               <div className="mb-6">
                 <div className="flex items-baseline gap-3 mb-2">
-                  <span className="text-4xl font-bold text-gray-900">₹{book.price}</span>
-                  {book.originalPrice > book.price && (
+                  <span className="text-4xl font-bold text-gray-900">₹{product.price}</span>
+                  {product.originalPrice > product.price && (
                     <>
                       <span className="text-xl text-gray-500 line-through">
-                        ₹{book.originalPrice}
+                        ₹{product.originalPrice}
                       </span>
                       <span className="text-green-600 font-semibold text-lg">
-                        {book.discount}% off
+                        {product.discount}% off
                       </span>
                     </>
                   )}
@@ -180,11 +182,12 @@ const ProductDetailPage = () => {
               <div className="border-t border-gray-200 pt-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-3">Product Details</h3>
                 <div className="space-y-2 text-gray-700">
-                  <p><span className="font-semibold">Category:</span> {book.category}</p>
-                  <p><span className="font-semibold">Description:</span> {book.description}</p>
+                  <p><span className="font-semibold">Category:</span> {product.category}</p>
+                  <p><span className="font-semibold">Type:</span> {product.subcategory}</p>
+                  <p><span className="font-semibold">Description:</span> {product.description}</p>
                   <p><span className="font-semibold">Availability:</span> 
-                    <span className={`ml-2 ${book.inStock ? 'text-green-600' : 'text-red-600'}`}>
-                      {book.inStock ? 'In Stock' : 'Out of Stock'}
+                    <span className={`ml-2 ${product.inStock ? 'text-green-600' : 'text-red-600'}`}>
+                      {product.inStock ? 'In Stock' : 'Out of Stock'}
                     </span>
                   </p>
                 </div>
@@ -193,28 +196,28 @@ const ProductDetailPage = () => {
           </div>
         </div>
 
-        {/* Related Books */}
+        {/* Related Products */}
         <div className="mt-12">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">Similar Books</h2>
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">Similar Products</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {books
-              .filter((b) => b.category === book.category && b.id !== book.id)
+            {products
+              .filter((p) => p.category === product.category && p.id !== product.id)
               .slice(0, 6)
-              .map((relatedBook) => (
+              .map((relatedProduct) => (
                 <div
-                  key={relatedBook.id}
-                  onClick={() => navigate(`/product/${relatedBook.id}`)}
+                  key={relatedProduct.id}
+                  onClick={() => navigate(`/product/${relatedProduct.id}`)}
                   className="bg-white rounded-lg shadow-md hover:shadow-xl transition-all cursor-pointer p-3"
                 >
                   <img
-                    src={relatedBook.image}
-                    alt={relatedBook.title}
+                    src={relatedProduct.image}
+                    alt={relatedProduct.title}
                     className="w-full h-40 object-cover rounded mb-2"
                   />
                   <p className="text-sm font-semibold text-gray-800 line-clamp-2">
-                    {relatedBook.title}
+                    {relatedProduct.title}
                   </p>
-                  <p className="text-lg font-bold text-gray-900 mt-1">₹{relatedBook.price}</p>
+                  <p className="text-lg font-bold text-gray-900 mt-1">₹{relatedProduct.price}</p>
                 </div>
               ))}
           </div>
