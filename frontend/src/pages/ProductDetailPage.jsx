@@ -1,0 +1,229 @@
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Star, Heart, ShoppingCart, Share2, Truck, Shield, RotateCcw } from 'lucide-react';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+import { books } from '../mockData';
+import { toast } from '../hooks/use-toast';
+
+const ProductDetailPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const book = books.find((b) => b.id === parseInt(id));
+  const [quantity, setQuantity] = useState(1);
+
+  if (!book) {
+    return (
+      <div className="min-h-screen bg-[#F1F3F6]">
+        <Header />
+        <div className="max-w-7xl mx-auto px-4 py-16 text-center">
+          <h2 className="text-2xl font-bold text-gray-800">Book not found</h2>
+          <button
+            onClick={() => navigate('/')}
+            className="mt-4 bg-[#1F74BA] text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Go to Home
+          </button>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const handleAddToCart = () => {
+    toast({
+      title: "Added to Cart!",
+      description: `${quantity} x ${book.title} added to your cart.`,
+    });
+  };
+
+  const handleBuyNow = () => {
+    toast({
+      title: "Proceeding to Checkout",
+      description: "Redirecting to payment page...",
+    });
+    setTimeout(() => navigate('/cart'), 1000);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F1F3F6]">
+      <Header />
+
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        <div className="bg-white rounded-lg shadow-md p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            {/* Left: Image */}
+            <div className="flex justify-center items-start">
+              <div className="sticky top-24">
+                <img
+                  src={book.image}
+                  alt={book.title}
+                  className="w-full max-w-md h-auto rounded-lg shadow-xl"
+                />
+                <div className="flex gap-4 mt-6">
+                  <button className="flex-1 flex items-center justify-center gap-2 border border-gray-300 py-3 rounded-lg hover:bg-gray-50 transition-colors">
+                    <Heart className="w-5 h-5" />
+                    <span>Wishlist</span>
+                  </button>
+                  <button className="flex-1 flex items-center justify-center gap-2 border border-gray-300 py-3 rounded-lg hover:bg-gray-50 transition-colors">
+                    <Share2 className="w-5 h-5" />
+                    <span>Share</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Details */}
+            <div>
+              {book.bestseller && (
+                <span className="inline-block bg-[#F09120] text-white text-sm font-bold px-4 py-1 rounded-full mb-4">
+                  Bestseller
+                </span>
+              )}
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">{book.title}</h1>
+              <p className="text-lg text-gray-600 mb-4">by {book.author}</p>
+
+              {/* Rating */}
+              <div className="flex items-center mb-6">
+                <div className="flex items-center bg-green-600 text-white text-sm px-3 py-1 rounded">
+                  <span className="font-semibold">{book.rating}</span>
+                  <Star className="w-4 h-4 ml-1 fill-current" />
+                </div>
+                <span className="text-sm text-gray-600 ml-3">
+                  {book.reviewCount.toLocaleString()} ratings & reviews
+                </span>
+              </div>
+
+              {/* Price */}
+              <div className="mb-6">
+                <div className="flex items-baseline gap-3 mb-2">
+                  <span className="text-4xl font-bold text-gray-900">₹{book.price}</span>
+                  {book.originalPrice > book.price && (
+                    <>
+                      <span className="text-xl text-gray-500 line-through">
+                        ₹{book.originalPrice}
+                      </span>
+                      <span className="text-green-600 font-semibold text-lg">
+                        {book.discount}% off
+                      </span>
+                    </>
+                  )}
+                </div>
+                <p className="text-sm text-green-600 font-medium">Inclusive of all taxes</p>
+              </div>
+
+              {/* Features */}
+              <div className="grid grid-cols-3 gap-4 mb-8 py-6 border-y border-gray-200">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-5 h-5 text-[#1F74BA]" />
+                  <div>
+                    <p className="text-xs text-gray-600">Free Delivery</p>
+                    <p className="font-semibold text-sm">2-3 Days</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="w-5 h-5 text-[#1F74BA]" />
+                  <div>
+                    <p className="text-xs text-gray-600">Easy Returns</p>
+                    <p className="font-semibold text-sm">7 Days</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-[#1F74BA]" />
+                  <div>
+                    <p className="text-xs text-gray-600">Secure</p>
+                    <p className="font-semibold text-sm">100%</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quantity */}
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Quantity
+                </label>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="w-10 h-10 border border-gray-300 rounded-full hover:bg-gray-100 transition-colors font-bold"
+                  >
+                    -
+                  </button>
+                  <span className="text-xl font-semibold w-12 text-center">{quantity}</span>
+                  <button
+                    onClick={() => setQuantity(quantity + 1)}
+                    className="w-10 h-10 border border-gray-300 rounded-full hover:bg-gray-100 transition-colors font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-4 mb-8">
+                <button
+                  onClick={handleAddToCart}
+                  className="flex-1 bg-[#F09120] hover:bg-[#e08010] text-white font-bold py-4 rounded-lg transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-2"
+                >
+                  <ShoppingCart className="w-5 h-5" />
+                  Add to Cart
+                </button>
+                <button
+                  onClick={handleBuyNow}
+                  className="flex-1 bg-[#FB641B] hover:bg-[#e55a15] text-white font-bold py-4 rounded-lg transition-all transform hover:scale-105 shadow-lg"
+                >
+                  Buy Now
+                </button>
+              </div>
+
+              {/* Description */}
+              <div className="border-t border-gray-200 pt-6">
+                <h3 className="text-xl font-bold text-gray-900 mb-3">Product Details</h3>
+                <div className="space-y-2 text-gray-700">
+                  <p><span className="font-semibold">Category:</span> {book.category}</p>
+                  <p><span className="font-semibold">Description:</span> {book.description}</p>
+                  <p><span className="font-semibold">Availability:</span> 
+                    <span className={`ml-2 ${book.inStock ? 'text-green-600' : 'text-red-600'}`}>
+                      {book.inStock ? 'In Stock' : 'Out of Stock'}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Related Books */}
+        <div className="mt-12">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">Similar Books</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {books
+              .filter((b) => b.category === book.category && b.id !== book.id)
+              .slice(0, 6)
+              .map((relatedBook) => (
+                <div
+                  key={relatedBook.id}
+                  onClick={() => navigate(`/product/${relatedBook.id}`)}
+                  className="bg-white rounded-lg shadow-md hover:shadow-xl transition-all cursor-pointer p-3"
+                >
+                  <img
+                    src={relatedBook.image}
+                    alt={relatedBook.title}
+                    className="w-full h-40 object-cover rounded mb-2"
+                  />
+                  <p className="text-sm font-semibold text-gray-800 line-clamp-2">
+                    {relatedBook.title}
+                  </p>
+                  <p className="text-lg font-bold text-gray-900 mt-1">₹{relatedBook.price}</p>
+                </div>
+              ))}
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default ProductDetailPage;
