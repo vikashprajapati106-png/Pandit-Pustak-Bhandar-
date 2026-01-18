@@ -1,14 +1,14 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Query
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
+from typing import List, Optional
+from models import Product, ProductCreate, Cart, AddToCartRequest, UpdateCartRequest, Category
+from seed_data import products_seed, categories_seed
+from datetime import datetime
 
 
 ROOT_DIR = Path(__file__).parent
@@ -25,46 +25,250 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+# Seed database with initial data
+@api_router.post("/seed-data")
+async def seed_database():
+    """Seed the database with initial products and categories"""
+    try:
+        # Clear existing data
+        await db.products.delete_many({})
+        await db.categories.delete_many({})
+        
+        # Insert products
+        await db.products.insert_many(products_seed)
+        
+        # Insert categories
+        await db.categories.insert_many(categories_seed)
+        
+        return {
+            "message": "Database seeded successfully",
+            "products": len(products_seed),
+            "categories": len(categories_seed)
+        }
+    except Exception as e:
+        logger.error(f"Error seeding database: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-# Add your routes to the router instead of directly to app
+
+# Product Endpoints
+@api_router.get("/products", response_model=List[Product])
+async def get_products(
+    category: Optional[str] = Query(None),
+    subcategory: Optional[str] = Query(None),
+    search: Optional[str] = Query(None),
+    bestseller: Optional[bool] = Query(None)
+):
+    """Get all products with optional filters"""
+    try:
+        query = {}
+        
+        if category:
+            query["category"] = category
+        if subcategory:
+            query["subcategory"] = subcategory
+        if bestseller is not None:
+            query["bestseller"] = bestseller
+        if search:
+            query["$or"] = [
+                {"title": {"$regex": search, "$options": "i"}},
+                {"description": {"$regex": search, "$options": "i"}},
+                {"author": {"$regex": search, "$options": "i"}},
+                {"brand": {"$regex": search, "$options": "i"}}
+            ]
+        
+        products = await db.products.find(query).to_list(1000)
+        return products
+    except Exception as e:
+        logger.error(f"Error fetching products: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.get("/products/{product_id}", response_model=Product)
+async def get_product(product_id: int):
+    """Get a single product by ID"""
+    try:
+        product = await db.products.find_one({"id": product_id})
+        if not product:
+            raise HTTPException(status_code=404, detail="Product not found")
+        return product
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching product: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.get("/categories", response_model=List[Category])
+async def get_categories():
+    """Get all categories"""
+    try:
+        categories = await db.categories.find().to_list(100)
+        return categories
+    except Exception as e:
+        logger.error(f"Error fetching categories: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# Cart Endpoints
+@api_router.get("/cart/{user_id}")
+async def get_cart(user_id: str):
+    """Get user's cart with product details"""
+    try:
+        cart = await db.carts.find_one({"userId": user_id})
+        if not cart:
+            return {"userId": user_id, "items": [], "total": 0}
+        
+        # Fetch product details for each cart item
+        cart_items = []
+        total = 0
+        
+        for item in cart.get("items", []):
+            product = await db.products.find_one({"id": item["productId"]})
+            if product:
+                cart_items.append({
+                    "product": product,
+                    "quantity": item["quantity"],
+                    "addedAt": item.get("addedAt")
+                })
+                total += product["price"] * item["quantity"]
+        
+        return {
+            "userId": user_id,
+            "items": cart_items,
+            "total": total,
+            "updatedAt": cart.get("updatedAt")
+        }
+    except Exception as e:
+        logger.error(f"Error fetching cart: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.post("/cart")
+async def add_to_cart(request: AddToCartRequest):
+    """Add item to cart"""
+    try:
+        # Check if product exists
+        product = await db.products.find_one({"id": request.productId})
+        if not product:
+            raise HTTPException(status_code=404, detail="Product not found")
+        
+        # Find or create cart
+        cart = await db.carts.find_one({"userId": request.userId})
+        
+        if cart:
+            # Check if product already in cart
+            item_exists = False
+            for item in cart["items"]:
+                if item["productId"] == request.productId:
+                    item["quantity"] += request.quantity
+                    item_exists = True
+                    break
+            
+            if not item_exists:
+                cart["items"].append({
+                    "productId": request.productId,
+                    "quantity": request.quantity,
+                    "addedAt": datetime.utcnow()
+                })
+            
+            cart["updatedAt"] = datetime.utcnow()
+            await db.carts.update_one(
+                {"userId": request.userId},
+                {"$set": cart}
+            )
+        else:
+            # Create new cart
+            new_cart = {
+                "userId": request.userId,
+                "items": [{
+                    "productId": request.productId,
+                    "quantity": request.quantity,
+                    "addedAt": datetime.utcnow()
+                }],
+                "updatedAt": datetime.utcnow()
+            }
+            await db.carts.insert_one(new_cart)
+        
+        return {"message": "Item added to cart successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error adding to cart: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.put("/cart/{user_id}/{product_id}")
+async def update_cart_item(user_id: str, product_id: int, request: UpdateCartRequest):
+    """Update cart item quantity"""
+    try:
+        cart = await db.carts.find_one({"userId": user_id})
+        if not cart:
+            raise HTTPException(status_code=404, detail="Cart not found")
+        
+        item_found = False
+        for item in cart["items"]:
+            if item["productId"] == product_id:
+                if request.quantity <= 0:
+                    cart["items"].remove(item)
+                else:
+                    item["quantity"] = request.quantity
+                item_found = True
+                break
+        
+        if not item_found:
+            raise HTTPException(status_code=404, detail="Item not found in cart")
+        
+        cart["updatedAt"] = datetime.utcnow()
+        await db.carts.update_one(
+            {"userId": user_id},
+            {"$set": cart}
+        )
+        
+        return {"message": "Cart updated successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating cart: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.delete("/cart/{user_id}/{product_id}")
+async def remove_from_cart(user_id: str, product_id: int):
+    """Remove item from cart"""
+    try:
+        cart = await db.carts.find_one({"userId": user_id})
+        if not cart:
+            raise HTTPException(status_code=404, detail="Cart not found")
+        
+        cart["items"] = [item for item in cart["items"] if item["productId"] != product_id]
+        cart["updatedAt"] = datetime.utcnow()
+        
+        await db.carts.update_one(
+            {"userId": user_id},
+            {"$set": cart}
+        )
+        
+        return {"message": "Item removed from cart successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error removing from cart: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# Keep the hello world endpoint
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Pandit Pustak Bhandar BKP API - Books & Stationery"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -72,17 +276,10 @@ app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
