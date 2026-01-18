@@ -71,11 +71,20 @@ const ProductDetailPage = () => {
     );
   }
 
-  const handleAddToCart = () => {
-    toast({
-      title: "कार्ट में जोड़ा गया!",
-      description: `${quantity} x ${product.title} आपके कार्ट में जोड़ दिया गया है।`,
-    });
+  const handleAddToCart = async () => {
+    try {
+      await addToCartAPI(product.id, quantity);
+      toast({
+        title: "कार्ट में जोड़ा गया!",
+        description: `${quantity} x ${product.title} आपके कार्ट में जोड़ दिया गया है।`,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add to cart.",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleBuyNow = () => {
