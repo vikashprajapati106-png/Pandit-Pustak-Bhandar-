@@ -250,10 +250,7 @@ const ProductDetailPage = () => {
         <div className="mt-12">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Similar Products</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {products
-              .filter((p) => p.category === product.category && p.id !== product.id)
-              .slice(0, 6)
-              .map((relatedProduct) => (
+            {relatedProducts.map((relatedProduct) => (
                 <div
                   key={relatedProduct.id}
                   onClick={() => navigate(`/product/${relatedProduct.id}`)}
