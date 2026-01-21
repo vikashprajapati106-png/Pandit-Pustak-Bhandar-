@@ -212,6 +212,36 @@ async def get_product(product_id: int):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@api_router.post("/products", response_model=Product)
+async def create_product(product: ProductCreate):
+    """Create a new product"""
+    try:
+        # Check if product ID already exists
+        existing = await db.products.find_one({"id": product.id}) if hasattr(product, 'id') else None
+        if existing:
+            raise HTTPException(status_code=400, detail="Product ID already exists")
+        
+        # Generate new ID if not provided
+        if not hasattr(product, 'id') or not product.id:
+            # Get the highest ID and increment
+            highest = await db.products.find_one(sort=[("id", -1)])
+            new_id = (highest["id"] + 1) if highest else 1
+            product_dict = product.dict()
+            product_dict["id"] = new_id
+        else:
+            product_dict = product.dict()
+        
+        # Insert product
+        await db.products.insert_one(product_dict)
+        
+        return product_dict
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error creating product: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @api_router.get("/categories", response_model=List[Category])
 async def get_categories():
     """Get all categories"""
