@@ -189,7 +189,8 @@ async def get_products(
                 {"brand": {"$regex": search, "$options": "i"}}
             ]
         
-        products = await db.products.find(query).to_list(1000)
+        # Fetch products with projection (exclude MongoDB's _id)
+        products = await db.products.find(query, {"_id": 0}).to_list(1000)
         return products
     except Exception as e:
         logger.error(f"Error fetching products: {e}")
