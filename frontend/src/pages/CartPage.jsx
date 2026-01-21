@@ -111,6 +111,11 @@ const CartPage = () => {
                       <span className="text-sm text-gray-500 line-through">
                         ₹{item.originalPrice}
                       </span>
+                      {item.originalPrice > item.price && (
+                        <span className="text-green-600 font-bold text-sm">
+                          {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% off
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-3 border border-gray-300 rounded-lg">
