@@ -22,6 +22,7 @@ class Product(BaseModel):
     type: str  # book or stationery
 
 class ProductCreate(BaseModel):
+    id: Optional[int] = None  # Auto-generate if not provided
     title: str
     author: Optional[str] = None
     brand: Optional[str] = None
