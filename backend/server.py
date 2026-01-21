@@ -231,12 +231,27 @@ async def get_cart(user_id: str):
         if not cart:
             return {"userId": user_id, "items": [], "total": 0}
         
-        # Fetch product details for each cart item
+        # Batch fetch all products at once (Fix N+1 query problem)
+        product_ids = [item["productId"] for item in cart.get("items", [])]
+        
+        if not product_ids:
+            return {"userId": user_id, "items": [], "total": 0}
+        
+        # Fetch all products in one query with projection
+        products = await db.products.find(
+            {"id": {"$in": product_ids}},
+            {"_id": 0}  # Exclude MongoDB's _id field
+        ).to_list(None)
+        
+        # Create a dictionary for O(1) lookup
+        products_dict = {p["id"]: p for p in products}
+        
+        # Build cart items with product details
         cart_items = []
         total = 0
         
         for item in cart.get("items", []):
-            product = await db.products.find_one({"id": item["productId"]})
+            product = products_dict.get(item["productId"])
             if product:
                 cart_items.append({
                     "product": product,
