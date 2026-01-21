@@ -59,13 +59,16 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
         </div>
 
         {/* Price */}
-        <div className="flex items-center mb-4">
-          <span className="text-2xl font-bold text-gray-900">₹{product.price}</span>
-          {product.originalPrice > product.price && (
-            <>
-              <span className="text-sm text-gray-500 line-through ml-2">₹{product.originalPrice}</span>
-            </>
-          )}
+        <div className="mb-4">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-2xl font-bold text-gray-900">₹{product.price}</span>
+            {product.originalPrice > product.price && (
+              <>
+                <span className="text-sm text-gray-500 line-through">₹{product.originalPrice}</span>
+                <span className="text-green-600 font-bold text-sm">{product.discount}% off</span>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Add to Cart Button */}
