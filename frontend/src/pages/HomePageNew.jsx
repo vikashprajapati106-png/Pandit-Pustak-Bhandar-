@@ -126,7 +126,138 @@ const HomePageNew = () => {
         </div>
       </header>
 
-      {/* Info Bar */}
+      {/* Side Menu - Account & Help Section */}
+      {menuOpen && (
+        <>
+          {/* Overlay */}
+          <div 
+            className="fixed inset-0 bg-black/50 z-50"
+            onClick={() => setMenuOpen(false)}
+          />
+          
+          {/* Slide-in Menu */}
+          <div className="fixed right-0 top-0 bottom-0 w-80 bg-white z-50 shadow-2xl overflow-y-auto">
+            {/* Menu Header */}
+            <div className="bg-[#3D6B1F] text-white p-4 flex items-center justify-between">
+              <h2 className="text-xl font-bold">Menu</h2>
+              <button onClick={() => setMenuOpen(false)}>
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Menu Content */}
+            <div className="p-4">
+              {/* Account Section */}
+              <div className="mb-6">
+                <div className="flex items-center space-x-2 mb-3">
+                  <div className="bg-green-100 p-2 rounded-full">
+                    <BookOpen className="w-5 h-5 text-green-700" />
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-800">Account</h3>
+                </div>
+                <button 
+                  onClick={() => {
+                    navigate('/login');
+                    setMenuOpen(false);
+                  }}
+                  className="w-full bg-[#3D6B1F] text-white py-3 rounded-lg font-semibold hover:bg-[#2D5016] transition-colors"
+                >
+                  Login / Sign Up
+                </button>
+              </div>
+
+              {/* Basic Information */}
+              <div className="border-t border-gray-200 pt-4 mb-4">
+                <div className="flex items-center space-x-2 mb-3">
+                  <Info className="w-5 h-5 text-blue-600" />
+                  <h3 className="font-bold text-gray-800">Basic Information</h3>
+                </div>
+                
+                <div className="space-y-3">
+                  {/* Wide Book Collection */}
+                  <div className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <BookOpen className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-gray-800">Wide Book Collection</p>
+                      <p className="text-sm text-gray-600">Educational & Competitive Exam Books</p>
+                    </div>
+                  </div>
+
+                  {/* Free Delivery */}
+                  <div className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <Truck className="w-5 h-5 text-blue-600 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-gray-800">Free Delivery</p>
+                      <p className="text-sm text-gray-600">On orders above ₹1000</p>
+                    </div>
+                  </div>
+
+                  {/* Phone Number */}
+                  <div className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <Phone className="w-5 h-5 text-orange-600 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-gray-800">Contact Us</p>
+                      <a href="tel:9608663140" className="text-lg font-bold text-blue-600">
+                        9608663140
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Location */}
+                  <div className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <MapPin className="w-5 h-5 text-red-600 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-gray-800">Location</p>
+                      <p className="text-sm text-gray-600">BKP, Bihar</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Help Section */}
+              <div className="border-t border-gray-200 pt-4">
+                <div className="flex items-center space-x-2 mb-3">
+                  <HelpCircle className="w-5 h-5 text-purple-600" />
+                  <h3 className="font-bold text-gray-800">Help & Support</h3>
+                </div>
+
+                <div className="space-y-2">
+                  <button className="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <p className="font-medium text-gray-700">📦 Order Tracking</p>
+                  </button>
+                  <button className="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <p className="font-medium text-gray-700">🔄 Return Policy</p>
+                  </button>
+                  <button className="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <p className="font-medium text-gray-700">💳 Payment Methods</p>
+                  </button>
+                  <button className="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <p className="font-medium text-gray-700">📞 Customer Support</p>
+                  </button>
+                  <button className="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <p className="font-medium text-gray-700">❓ FAQs</p>
+                  </button>
+                </div>
+              </div>
+
+              {/* Admin Link (Hidden by default) */}
+              <div className="border-t border-gray-200 pt-4 mt-4">
+                <button 
+                  onClick={() => {
+                    navigate('/admin');
+                    setMenuOpen(false);
+                  }}
+                  className="w-full text-left px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors"
+                >
+                  <p className="font-medium text-gray-700">⚙️ Admin Panel</p>
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Info Bar - REMOVED (now in menu) */}
       <div className="bg-[#6B3410] text-white py-4">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center items-center gap-6 md:gap-12">
           <div className="flex items-center space-x-2">
