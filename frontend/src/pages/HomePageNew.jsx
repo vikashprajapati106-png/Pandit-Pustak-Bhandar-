@@ -478,7 +478,10 @@ const HomePageNew = () => {
               <BookOpen className="w-6 h-6 text-blue-600" />
               <span>School Books</span>
             </h2>
-            <button className="text-[#3D6B1F] font-semibold hover:underline">
+            <button 
+              onClick={() => navigate('/school-books')}
+              className="text-[#3D6B1F] font-semibold hover:underline"
+            >
               View All →
             </button>
           </div>
