@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ShoppingCart, Menu, Phone, Truck, CreditCard, BookOpen, Package } from 'lucide-react';
+import { Search, ShoppingCart, Menu, Phone, Truck, CreditCard, BookOpen, Package, X, HelpCircle, Info, MapPin } from 'lucide-react';
 import Header from '../components/Header';
 import ProductCard from '../components/ProductCard';
 import Footer from '../components/Footer';
@@ -13,6 +13,7 @@ const HomePageNew = () => {
   const [loading, setLoading] = useState(true);
   const [cartCount, setCartCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const fetchProducts = async () => {
