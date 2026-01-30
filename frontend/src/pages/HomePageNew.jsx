@@ -541,7 +541,10 @@ const HomePageNew = () => {
               <Package className="w-6 h-6 text-green-600" />
               <span>Stationery Items</span>
             </h2>
-            <button className="text-[#3D6B1F] font-semibold hover:underline">
+            <button 
+              onClick={() => navigate('/stationery')}
+              className="text-[#3D6B1F] font-semibold hover:underline"
+            >
               View All →
             </button>
           </div>
