@@ -370,8 +370,188 @@ const HomePageNew = () => {
 
       {/* Products Section */}
       <main className="max-w-7xl mx-auto px-4 py-8">
+        {/* School Books Section - Sliding */}
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold text-gray-800 flex items-center space-x-2">
+              <BookOpen className="w-6 h-6 text-blue-600" />
+              <span>School Books</span>
+            </h2>
+            <button className="text-[#3D6B1F] font-semibold hover:underline">
+              View All →
+            </button>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-4 scrollbar-hide">
+            {products
+              .filter(p => p.type === 'book' && (p.subcategory === 'Educational' || p.category === 'Books'))
+              .slice(0, 8)
+              .map((product) => (
+                <div key={product.id} className="min-w-[200px] flex-shrink-0">
+                  <div 
+                    onClick={() => navigate(`/product/${product.id}`)}
+                    className="bg-white rounded-lg shadow-md hover:shadow-xl transition-all cursor-pointer overflow-hidden group"
+                  >
+                    <div className="relative">
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      {product.discount > 0 && (
+                        <span className="absolute top-2 right-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded">
+                          {product.discount}% OFF
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3">
+                      <h3 className="font-semibold text-sm text-gray-800 line-clamp-2 mb-1">
+                        {product.title}
+                      </h3>
+                      <p className="text-xs text-gray-600 mb-2">{product.author || product.brand}</p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-lg font-bold text-gray-900">₹{product.price}</span>
+                        {product.originalPrice > product.price && (
+                          <span className="text-xs text-gray-500 line-through">₹{product.originalPrice}</span>
+                        )}
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAddToCart(product);
+                        }}
+                        className="w-full bg-[#3D6B1F] hover:bg-[#2D5016] text-white text-sm font-semibold py-2 rounded transition-colors"
+                      >
+                        Add to Cart
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </section>
+
+        {/* Stationery Section - Sliding */}
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold text-gray-800 flex items-center space-x-2">
+              <Package className="w-6 h-6 text-green-600" />
+              <span>Stationery Items</span>
+            </h2>
+            <button className="text-[#3D6B1F] font-semibold hover:underline">
+              View All →
+            </button>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-4 scrollbar-hide">
+            {products
+              .filter(p => p.type === 'stationery')
+              .slice(0, 8)
+              .map((product) => (
+                <div key={product.id} className="min-w-[200px] flex-shrink-0">
+                  <div 
+                    onClick={() => navigate(`/product/${product.id}`)}
+                    className="bg-white rounded-lg shadow-md hover:shadow-xl transition-all cursor-pointer overflow-hidden group"
+                  >
+                    <div className="relative">
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      {product.discount > 0 && (
+                        <span className="absolute top-2 right-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded">
+                          {product.discount}% OFF
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3">
+                      <h3 className="font-semibold text-sm text-gray-800 line-clamp-2 mb-1">
+                        {product.title}
+                      </h3>
+                      <p className="text-xs text-gray-600 mb-2">{product.brand}</p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-lg font-bold text-gray-900">₹{product.price}</span>
+                        {product.originalPrice > product.price && (
+                          <span className="text-xs text-gray-500 line-through">₹{product.originalPrice}</span>
+                        )}
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAddToCart(product);
+                        }}
+                        className="w-full bg-[#3D6B1F] hover:bg-[#2D5016] text-white text-sm font-semibold py-2 rounded transition-colors"
+                      >
+                        Add to Cart
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </section>
+
+        {/* Offers Section - Sliding */}
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold text-gray-800 flex items-center space-x-2">
+              <span className="text-2xl">🔥</span>
+              <span>Special Offers</span>
+            </h2>
+            <button className="text-[#3D6B1F] font-semibold hover:underline">
+              View All →
+            </button>
+          </div>
+          <div className="flex overflow-x-auto gap-4 pb-4 scrollbar-hide">
+            {products
+              .filter(p => p.discount >= 30)
+              .slice(0, 8)
+              .map((product) => (
+                <div key={product.id} className="min-w-[200px] flex-shrink-0">
+                  <div 
+                    onClick={() => navigate(`/product/${product.id}`)}
+                    className="bg-white rounded-lg shadow-md hover:shadow-xl transition-all cursor-pointer overflow-hidden group border-2 border-orange-400"
+                  >
+                    <div className="relative">
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">
+                        OFFER
+                      </div>
+                      <span className="absolute top-2 right-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded">
+                        {product.discount}% OFF
+                      </span>
+                    </div>
+                    <div className="p-3">
+                      <h3 className="font-semibold text-sm text-gray-800 line-clamp-2 mb-1">
+                        {product.title}
+                      </h3>
+                      <p className="text-xs text-gray-600 mb-2">{product.author || product.brand}</p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-lg font-bold text-red-600">₹{product.price}</span>
+                        <span className="text-xs text-gray-500 line-through">₹{product.originalPrice}</span>
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAddToCart(product);
+                        }}
+                        className="w-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 rounded transition-colors"
+                      >
+                        Buy Now
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </section>
+
+        {/* All Products Grid */}
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Our Collection</h2>
+          <h2 className="text-2xl font-bold text-gray-800 mb-2">All Products</h2>
           <p className="text-gray-600">
             {loading ? 'Loading...' : `${products.length} books available`}
           </p>
