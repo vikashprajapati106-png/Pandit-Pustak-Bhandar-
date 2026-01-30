@@ -179,6 +179,71 @@ const HomePageNew = () => {
             ))}
           </div>
         )}
+
+        {/* More Information Section */}
+        <div className="mt-16 bg-white rounded-lg shadow-lg p-8">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">More Information</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Delivery Info */}
+            <div className="flex flex-col items-center text-center p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+              <div className="bg-green-100 p-3 rounded-full mb-3">
+                <Truck className="w-8 h-8 text-green-700" />
+              </div>
+              <h3 className="font-semibold text-gray-800 mb-2">Fast Delivery</h3>
+              <p className="text-sm text-gray-600">1-2 days (Local Delivery)</p>
+            </div>
+
+            {/* Payment Info */}
+            <div className="flex flex-col items-center text-center p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+              <div className="bg-blue-100 p-3 rounded-full mb-3">
+                <CreditCard className="w-8 h-8 text-blue-700" />
+              </div>
+              <h3 className="font-semibold text-gray-800 mb-2">Payment Options</h3>
+              <p className="text-sm text-gray-600">Cash on Delivery Available</p>
+            </div>
+
+            {/* Book Collection */}
+            <div className="flex flex-col items-center text-center p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+              <div className="bg-purple-100 p-3 rounded-full mb-3">
+                <BookOpen className="w-8 h-8 text-purple-700" />
+              </div>
+              <h3 className="font-semibold text-gray-800 mb-2">Wide Collection</h3>
+              <p className="text-sm text-gray-600">Educational & Competitive Exam Books</p>
+            </div>
+
+            {/* Contact Info */}
+            <div className="flex flex-col items-center text-center p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+              <div className="bg-orange-100 p-3 rounded-full mb-3">
+                <Phone className="w-8 h-8 text-orange-700" />
+              </div>
+              <h3 className="font-semibold text-gray-800 mb-2">Contact Us</h3>
+              <p className="text-sm text-gray-600 font-semibold">9608663140</p>
+            </div>
+          </div>
+
+          {/* Additional Info */}
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-gray-700">
+              <div>
+                <h4 className="font-semibold text-gray-800 mb-2">📦 Delivery Information:</h4>
+                <ul className="space-y-1 ml-4">
+                  <li>• Local delivery within 1-2 days</li>
+                  <li>• Free delivery on orders above ₹1000</li>
+                  <li>• Secure packaging for all orders</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-gray-800 mb-2">💳 Payment Methods:</h4>
+                <ul className="space-y-1 ml-4">
+                  <li>• Cash on Delivery available</li>
+                  <li>• Online payment accepted</li>
+                  <li>• 100% secure transactions</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
 
       <Footer />
