@@ -96,7 +96,10 @@ const HomePageNew = () => {
                   </span>
                 )}
               </button>
-              <button className="text-white">
+              <button 
+                onClick={() => setMenuOpen(true)}
+                className="text-white"
+              >
                 <Menu className="w-6 h-6" />
               </button>
             </div>
