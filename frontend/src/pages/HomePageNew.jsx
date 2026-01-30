@@ -258,22 +258,6 @@ const HomePageNew = () => {
       )}
 
       {/* Info Bar - REMOVED (now in menu) */}
-      <div className="bg-[#6B3410] text-white py-4">
-        <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center items-center gap-6 md:gap-12">
-          <div className="flex items-center space-x-2">
-            <BookOpen className="w-5 h-5" />
-            <span className="text-sm">Wide Book Collection</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Package className="w-5 h-5" />
-            <span className="text-sm">Free Delivery ₹1000+</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Phone className="w-5 h-5" />
-            <span className="text-sm font-semibold">9608663140</span>
-          </div>
-        </div>
-      </div>
 
       {/* Horizontal Scrolling Categories - Swipeable */}
       <div className="bg-white border-b border-gray-200 py-4">
