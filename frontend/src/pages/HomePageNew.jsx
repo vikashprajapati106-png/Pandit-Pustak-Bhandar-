@@ -152,6 +152,115 @@ const HomePageNew = () => {
         </div>
       </div>
 
+      {/* Horizontal Scrolling Categories - Swipeable */}
+      <div className="bg-white border-b border-gray-200 py-4">
+        <div className="max-w-7xl mx-auto px-4">
+          <h3 className="text-lg font-bold text-gray-800 mb-3">Shop by Category</h3>
+          <div className="flex overflow-x-auto gap-4 pb-2 scrollbar-hide">
+            {/* Books Category Card */}
+            <div 
+              className="min-w-[280px] bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 cursor-pointer hover:scale-105 transition-transform shadow-lg flex-shrink-0"
+              onClick={() => window.scrollTo({ top: 600, behavior: 'smooth' })}
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-white">
+                  <BookOpen className="w-12 h-12 mb-2" />
+                  <h4 className="text-2xl font-bold mb-1">Books</h4>
+                  <p className="text-blue-100 text-sm">Educational & Competitive</p>
+                  <button className="mt-3 bg-white text-blue-600 px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-blue-50 transition-colors">
+                    Shop Now →
+                  </button>
+                </div>
+                <div className="text-white/20 text-6xl font-bold">📚</div>
+              </div>
+            </div>
+
+            {/* Stationery Category Card */}
+            <div 
+              className="min-w-[280px] bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 cursor-pointer hover:scale-105 transition-transform shadow-lg flex-shrink-0"
+              onClick={() => window.scrollTo({ top: 600, behavior: 'smooth' })}
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-white">
+                  <Package className="w-12 h-12 mb-2" />
+                  <h4 className="text-2xl font-bold mb-1">Stationery</h4>
+                  <p className="text-green-100 text-sm">Pens, Notebooks & More</p>
+                  <button className="mt-3 bg-white text-green-600 px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-green-50 transition-colors">
+                    Shop Now →
+                  </button>
+                </div>
+                <div className="text-white/20 text-6xl font-bold">✏️</div>
+              </div>
+            </div>
+
+            {/* SSC/Competitive Category Card */}
+            <div 
+              className="min-w-[280px] bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 cursor-pointer hover:scale-105 transition-transform shadow-lg flex-shrink-0"
+              onClick={() => window.scrollTo({ top: 600, behavior: 'smooth' })}
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-white">
+                  <BookOpen className="w-12 h-12 mb-2" />
+                  <h4 className="text-2xl font-bold mb-1">SSC/Banking</h4>
+                  <p className="text-purple-100 text-sm">Competitive Exam Books</p>
+                  <button className="mt-3 bg-white text-purple-600 px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-purple-50 transition-colors">
+                    Shop Now →
+                  </button>
+                </div>
+                <div className="text-white/20 text-6xl font-bold">🎯</div>
+              </div>
+            </div>
+
+            {/* NCERT Category Card */}
+            <div 
+              className="min-w-[280px] bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-6 cursor-pointer hover:scale-105 transition-transform shadow-lg flex-shrink-0"
+              onClick={() => window.scrollTo({ top: 600, behavior: 'smooth' })}
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-white">
+                  <BookOpen className="w-12 h-12 mb-2" />
+                  <h4 className="text-2xl font-bold mb-1">NCERT</h4>
+                  <p className="text-orange-100 text-sm">School Textbooks</p>
+                  <button className="mt-3 bg-white text-orange-600 px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-orange-50 transition-colors">
+                    Shop Now →
+                  </button>
+                </div>
+                <div className="text-white/20 text-6xl font-bold">📖</div>
+              </div>
+            </div>
+
+            {/* Bestsellers Category Card */}
+            <div 
+              className="min-w-[280px] bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-6 cursor-pointer hover:scale-105 transition-transform shadow-lg flex-shrink-0"
+              onClick={() => window.scrollTo({ top: 600, behavior: 'smooth' })}
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-white">
+                  <BookOpen className="w-12 h-12 mb-2" />
+                  <h4 className="text-2xl font-bold mb-1">Bestsellers</h4>
+                  <p className="text-red-100 text-sm">Top Selling Books</p>
+                  <button className="mt-3 bg-white text-red-600 px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-red-50 transition-colors">
+                    Shop Now →
+                  </button>
+                </div>
+                <div className="text-white/20 text-6xl font-bold">🔥</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Add custom CSS for hiding scrollbar */}
+      <style>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
+
       {/* Products Section */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-6">
