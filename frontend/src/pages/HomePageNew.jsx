@@ -122,31 +122,15 @@ const HomePageNew = () => {
         </div>
       </header>
 
-      {/* Welcome Section */}
-      <div className="bg-gradient-to-b from-[#3D6B1F] to-[#4A7F24] text-white py-12">
+      {/* Welcome Section - Simple */}
+      <div className="bg-gradient-to-b from-[#3D6B1F] to-[#4A7F24] text-white py-8">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-3">
             Welcome to Pandit Pustak Bhandar
           </h2>
-          <p className="text-lg md:text-xl text-green-100 mb-8">
+          <p className="text-lg md:text-xl text-green-100">
             Your trusted source for quality books at affordable prices
           </p>
-          
-          {/* Features Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 flex items-center space-x-3">
-              <Truck className="w-8 h-8" />
-              <div className="text-left">
-                <p className="font-semibold">1-2 days (Local Delivery)</p>
-              </div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 flex items-center space-x-3">
-              <CreditCard className="w-8 h-8" />
-              <div className="text-left">
-                <p className="font-semibold">Cash on Delivery</p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
