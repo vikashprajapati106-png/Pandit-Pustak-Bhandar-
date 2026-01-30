@@ -166,6 +166,107 @@ const HomePageNew = () => {
                 </button>
               </div>
 
+              {/* Categories Section */}
+              <div className="border-t border-gray-200 pt-4 mb-4">
+                <div className="flex items-center space-x-2 mb-3">
+                  <div className="bg-blue-100 p-2 rounded-full">
+                    <BookOpen className="w-5 h-5 text-blue-700" />
+                  </div>
+                  <h3 className="font-bold text-gray-800">Categories</h3>
+                </div>
+                
+                <div className="space-y-2">
+                  <button 
+                    onClick={() => {
+                      navigate('/');
+                      setMenuOpen(false);
+                      setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-blue-50 rounded-lg transition-colors flex items-center space-x-3"
+                  >
+                    <span className="text-2xl">📚</span>
+                    <div>
+                      <p className="font-semibold text-gray-800">All Books</p>
+                      <p className="text-xs text-gray-600">View all available books</p>
+                    </div>
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      navigate('/');
+                      setMenuOpen(false);
+                      setTimeout(() => {
+                        const element = document.querySelector('h2:has-text("School Books")');
+                        element?.scrollIntoView({ behavior: 'smooth' });
+                      }, 100);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-blue-50 rounded-lg transition-colors flex items-center space-x-3"
+                  >
+                    <span className="text-2xl">📖</span>
+                    <div>
+                      <p className="font-semibold text-gray-800">School Books</p>
+                      <p className="text-xs text-gray-600">NCERT & Educational books</p>
+                    </div>
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      navigate('/');
+                      setMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-blue-50 rounded-lg transition-colors flex items-center space-x-3"
+                  >
+                    <span className="text-2xl">🎯</span>
+                    <div>
+                      <p className="font-semibold text-gray-800">SSC / Banking</p>
+                      <p className="text-xs text-gray-600">Competitive exam books</p>
+                    </div>
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      navigate('/');
+                      setMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-green-50 rounded-lg transition-colors flex items-center space-x-3"
+                  >
+                    <span className="text-2xl">✏️</span>
+                    <div>
+                      <p className="font-semibold text-gray-800">Stationery</p>
+                      <p className="text-xs text-gray-600">Pens, Notebooks & More</p>
+                    </div>
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      navigate('/');
+                      setMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-orange-50 rounded-lg transition-colors flex items-center space-x-3"
+                  >
+                    <span className="text-2xl">🔥</span>
+                    <div>
+                      <p className="font-semibold text-gray-800">Special Offers</p>
+                      <p className="text-xs text-gray-600">Best deals & discounts</p>
+                    </div>
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      navigate('/');
+                      setMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors flex items-center space-x-3"
+                  >
+                    <span className="text-2xl">⭐</span>
+                    <div>
+                      <p className="font-semibold text-gray-800">Bestsellers</p>
+                      <p className="text-xs text-gray-600">Top rated products</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
               {/* Basic Information */}
               <div className="border-t border-gray-200 pt-4 mb-4">
                 <div className="flex items-center space-x-2 mb-3">
