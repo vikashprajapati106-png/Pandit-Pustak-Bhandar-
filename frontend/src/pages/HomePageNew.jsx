@@ -122,18 +122,6 @@ const HomePageNew = () => {
         </div>
       </header>
 
-      {/* Welcome Section - Simple */}
-      <div className="bg-gradient-to-b from-[#3D6B1F] to-[#4A7F24] text-white py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-3">
-            Welcome to Pandit Pustak Bhandar
-          </h2>
-          <p className="text-lg md:text-xl text-green-100">
-            Your trusted source for quality books at affordable prices
-          </p>
-        </div>
-      </div>
-
       {/* Info Bar */}
       <div className="bg-[#6B3410] text-white py-4">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center items-center gap-6 md:gap-12">
