@@ -9,6 +9,7 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import AdminPage from "./pages/AdminPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import SearchResultPage from "./pages/SearchResultPage";
 import { Toaster } from "./components/ui/sonner";
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/search" element={<SearchResultPage />} />
           </Routes>
           <Toaster />
         </AuthProvider>
