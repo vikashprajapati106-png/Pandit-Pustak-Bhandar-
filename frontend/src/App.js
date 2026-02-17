@@ -1,54 +1,920 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { 
+  Search, Mic, Home, LayoutGrid, Heart, User, ShoppingBag, 
+  Plus, Minus, Trash2, Truck, Phone, MessageCircle, School, QrCode, 
+  ChevronRight, Star, Clock, MapPin, Camera, Package, FileText, 
+  Zap, LogOut, Shield, ChevronLeft, CreditCard, CheckCircle2, Share2, X,
+  Send, Calendar, Percent, ShoppingCart, Download, Eye, Edit, ImagePlus, RefreshCcw, List, Sparkles, Loader2
+} from 'lucide-react';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+const compressImage = (file) => {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 600;
+        const scaleSize = MAX_WIDTH / img.width;
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scaleSize;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+    };
+  });
+};
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+const Header = ({ cartCount, setActiveTab, activeTab, onBack }) => {
+  const isSubPage = ['Details', 'Cart', 'Orders', 'Address', 'SchoolClass', 'Bills', 'Demand', 'AdminPanel', 'AdminAuth', 'Saved', 'Chat'].includes(activeTab);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <div className="bg-white p-4 sticky top-0 z-50 border-b flex justify-between items-center shadow-sm">
+      <div className="flex items-center">
+        {isSubPage ? (
+          <button onClick={onBack} className="mr-3 p-1 active:scale-90 transition-transform" data-testid="back-button">
+            <ChevronLeft className="text-pink-500 w-6 h-6" />
+          </button>
+        ) : (
+          <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center mr-2 border border-pink-200">
+            <Package className="text-pink-500 w-6 h-6" />
+          </div>
+        )}
+        <div className="text-left">
+          <h1 className="text-lg font-bold text-pink-600 leading-tight italic font-serif">पंडित पुस्तक</h1>
+          <p className="text-[8px] text-pink-400 font-bold uppercase tracking-wider">बख्तियारपुर</p>
+        </div>
+      </div>
+      <div className="relative cursor-pointer" onClick={() => setActiveTab('Cart')} data-testid="cart-button">
+        <ShoppingBag className="w-6 h-6 text-pink-500" />
+        {cartCount > 0 && (
+          <span className="absolute -top-1 -right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full ring-2 ring-white" data-testid="cart-count">
+            {cartCount}
+          </span>
+        )}
+      </div>
     </div>
   );
 };
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+const App = () => {
+  const [activeTab, setActiveTab] = useState('Home');
+  const [products, setProducts] = useState([]);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [cart, setCart] = useState([]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [orderSuccess, setOrderSuccess] = useState(false);
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const [adminView, setAdminView] = useState('Menu');
+  const [message, setMessage] = useState(null);
+  const [payMethod, setPayMethod] = useState('UPI');
+  const [authMode, setAuthMode] = useState('login');
+  const [authData, setAuthData] = useState({ name: '', phone: '', password: '' });
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [orders, setOrders] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+  const [newItem, setNewItem] = useState({ name: '', price: '', old_price: '', author: '', desc: '', img: '', category: 'Books' });
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [adminOrders, setAdminOrders] = useState([]);
+
+  const sessionId = React.useMemo(() => localStorage.getItem('chat_session') || (() => {
+    const id = 'session_' + Date.now();
+    localStorage.setItem('chat_session', id);
+    return id;
+  })(), []);
+
+  useEffect(() => {
+    loadProducts();
+    if (token) {
+      loadUser();
+    }
+    const savedCart = localStorage.getItem('cart');
+    if (savedCart) {
+      setCart(JSON.parse(savedCart));
+    }
+    const savedViewed = localStorage.getItem('recentlyViewed');
+    if (savedViewed) {
+      setRecentlyViewed(JSON.parse(savedViewed));
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    localStorage.setItem('recentlyViewed', JSON.stringify(recentlyViewed));
+  }, [recentlyViewed]);
+
+  const loadProducts = async () => {
+    try {
+      const res = await axios.get(`${API}/products`);
+      setProducts(res.data);
+    } catch (err) {
+      console.error('Failed to load products', err);
+    }
+  };
+
+  const loadUser = async () => {
+    try {
+      const res = await axios.get(`${API}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setUser(res.data);
+    } catch (err) {
+      console.error('Failed to load user', err);
+      localStorage.removeItem('token');
+      setToken(null);
+    }
+  };
+
+  const loadOrders = async () => {
+    try {
+      const res = await axios.get(`${API}/orders`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setOrders(res.data);
+    } catch (err) {
+      console.error('Failed to load orders', err);
+    }
+  };
+
+  const loadWishlist = async () => {
+    try {
+      const res = await axios.get(`${API}/wishlist`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setWishlist(res.data);
+    } catch (err) {
+      console.error('Failed to load wishlist', err);
+    }
+  };
+
+  const loadAdminOrders = async () => {
+    try {
+      const res = await axios.get(`${API}/admin/orders`);
+      setAdminOrders(res.data);
+    } catch (err) {
+      console.error('Failed to load admin orders', err);
+    }
+  };
+
+  const showStatus = (msg) => {
+    setMessage(msg);
+    setTimeout(() => setMessage(null), 3000);
+  };
+
+  const addToCart = (product) => {
+    const existing = cart.find(item => item.id === product.id);
+    if (existing) {
+      setCart(cart.map(item => item.id === product.id ? { ...item, qty: item.qty + 1 } : item));
+    } else {
+      setCart([...cart, { ...product, qty: 1 }]);
+    }
+    showStatus(`${product.name} कार्ट में जुड़ा!`);
+  };
+
+  const onProductClick = (product) => {
+    setSelectedProduct(product);
+    setActiveTab('Details');
+    if (!recentlyViewed.find(p => p.id === product.id)) {
+      setRecentlyViewed([product, ...recentlyViewed.slice(0, 5)]);
+    }
+  };
+
+  const handleBack = () => {
+    if (activeTab === 'Details') { setActiveTab('Home'); setSelectedProduct(null); }
+    else if (activeTab === 'AdminPanel' && adminView !== 'Menu') setAdminView('Menu');
+    else if (activeTab === 'Chat') setChatOpen(false);
+    else if (['Orders', 'Saved', 'Address', 'SchoolClass', 'Bills', 'Demand', 'AdminAuth', 'AdminPanel'].includes(activeTab)) setActiveTab('Profile');
+    else setActiveTab('Home');
+  };
+
+  const handleAuth = async () => {
+    try {
+      if (authMode === 'register') {
+        const res = await axios.post(`${API}/auth/register`, authData);
+        setToken(res.data.token);
+        localStorage.setItem('token', res.data.token);
+        setUser(res.data.user);
+        showStatus('रजिस्ट्रेशन सफल!');
+        setActiveTab('Home');
+      } else {
+        const res = await axios.post(`${API}/auth/login`, { phone: authData.phone, password: authData.password });
+        setToken(res.data.token);
+        localStorage.setItem('token', res.data.token);
+        setUser(res.data.user);
+        showStatus('लॉगिन सफल!');
+        setActiveTab('Home');
+      }
+    } catch (err) {
+      showStatus(err.response?.data?.detail || 'Error occurred');
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser(null);
+    showStatus('लॉगआउट हो गया!');
+    setActiveTab('Home');
+  };
+
+  const handleOrder = async () => {
+    if (!token) {
+      showStatus('पहले लॉगिन करें!');
+      setActiveTab('Profile');
+      return;
+    }
+
+    try {
+      const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const delivery = cartTotal > 0 && cartTotal < 999 ? 29 : 0;
+      const total = cartTotal + delivery + 5;
+
+      const orderData = {
+        items: cart.map(item => ({
+          product_id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: item.qty
+        })),
+        total,
+        delivery_fee: delivery,
+        payment_method: payMethod,
+        delivery_address: user?.addresses?.[0] || { address: 'Bakhtiarpur', name: user?.name, phone: user?.phone },
+        customer_name: user?.name || 'Customer',
+        customer_phone: user?.phone || '9608663140'
+      };
+
+      if (payMethod === 'UPI' && total > 100) {
+        const razorpayOrder = await axios.post(`${API}/payments/razorpay/create-order`, { amount: Math.round(total) });
+        orderData.razorpay_order_id = razorpayOrder.data.order_id || razorpayOrder.data.id;
+      }
+
+      await axios.post(`${API}/orders`, orderData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      setOrderSuccess(true);
+      setCart([]);
+      showStatus('ऑर्डर सफल!');
+      setTimeout(() => {
+        setOrderSuccess(false);
+        setActiveTab('Orders');
+        loadOrders();
+      }, 2000);
+    } catch (err) {
+      showStatus('ऑर्डर में समस्या!');
+      console.error(err);
+    }
+  };
+
+  const sendChatMessage = async () => {
+    if (!chatInput.trim()) return;
+    
+    const userMsg = chatInput;
+    setChatMessages([...chatMessages, { role: 'user', text: userMsg }]);
+    setChatInput('');
+    setChatLoading(true);
+
+    try {
+      const res = await axios.post(`${API}/chat/message`, {
+        session_id: sessionId,
+        message: userMsg
+      });
+      setChatMessages(prev => [...prev, { role: 'bot', text: res.data.response }]);
+    } catch (err) {
+      setChatMessages(prev => [...prev, { role: 'bot', text: 'माफ़ करें, अभी जवाब नहीं दे पा रहे। WhatsApp करें: 9608663140' }]);
+    }
+    setChatLoading(false);
+  };
+
+  const uploadToCloudinary = async (file) => {
+    try {
+      setUploadingImage(true);
+      const sigRes = await axios.get(`${API}/cloudinary/signature?folder=products`);
+      
+      if (sigRes.data.error) {
+        const compressed = await compressImage(file);
+        setNewItem({ ...newItem, img: compressed });
+        showStatus('फोटो लोकल में सेव हुई (Cloudinary not configured)');
+        setUploadingImage(false);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', sigRes.data.api_key);
+      formData.append('timestamp', sigRes.data.timestamp);
+      formData.append('signature', sigRes.data.signature);
+      formData.append('folder', sigRes.data.folder);
+
+      const uploadRes = await axios.post(
+        `https://api.cloudinary.com/v1_1/${sigRes.data.cloud_name}/image/upload`,
+        formData
+      );
+
+      setNewItem({ ...newItem, img: uploadRes.data.secure_url });
+      showStatus('फोटो अपलोड हो गयी!');
+    } catch (err) {
+      const compressed = await compressImage(file);
+      setNewItem({ ...newItem, img: compressed });
+      showStatus('फोटो लोकल में सेव हुई');
+    }
+    setUploadingImage(false);
+  };
+
+  const handleAddProduct = async () => {
+    if (!newItem.name || !newItem.price || !newItem.img) {
+      showStatus('सब कुछ भरें!');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/products`, {
+        name: newItem.name,
+        price: parseFloat(newItem.price),
+        old_price: newItem.old_price ? parseFloat(newItem.old_price) : null,
+        author: newItem.author,
+        desc: newItem.desc,
+        img: newItem.img,
+        category: newItem.category
+      });
+      showStatus('सामान पब्लिश हो गया!');
+      setNewItem({ name: '', price: '', old_price: '', author: '', desc: '', img: '', category: 'Books' });
+      loadProducts();
+    } catch (err) {
+      showStatus('Error adding product');
+    }
+  };
+
+  const handleDeleteProduct = async (productId) => {
+    try {
+      await axios.delete(`${API}/products/${productId}`);
+      showStatus('Product deleted!');
+      loadProducts();
+    } catch (err) {
+      showStatus('Error deleting product');
+    }
+  };
+
+  const toggleWishlist = async (productId) => {
+    if (!token) {
+      showStatus('पहले लॉगिन करें!');
+      return;
+    }
+
+    try {
+      const isInWishlist = wishlist.find(p => p.id === productId);
+      if (isInWishlist) {
+        await axios.delete(`${API}/wishlist/remove/${productId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        showStatus('Wishlist से हटा दिया!');
+      } else {
+        await axios.post(`${API}/wishlist/add?product_id=${productId}`, {}, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        showStatus('Wishlist में जोड़ा!');
+      }
+      loadWishlist();
+    } catch (err) {
+      showStatus('Error updating wishlist');
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'Orders' && token) {
+      loadOrders();
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'Saved' && token) {
+      loadWishlist();
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'AdminPanel' && adminView === 'Orders') {
+      loadAdminOrders();
+    }
+  }, [activeTab, adminView]);
+
+  const renderHome = () => (
+    <div className="animate-fadeIn pb-24 bg-gray-50" data-testid="home-page">
+      <div className="flex overflow-x-auto gap-3 p-4 no-scrollbar">
+        <div className="min-w-[85%] h-36 bg-gradient-to-r from-pink-500 to-pink-400 rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left">
+          <h2 className="text-lg font-black italic">Session 2026!</h2>
+          <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">All School Sets Ready</p>
+        </div>
+        <div className="min-w-[85%] h-36 bg-gradient-to-r from-blue-500 to-blue-400 rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left">
+          <h2 className="text-lg font-black italic">Free Delivery!</h2>
+          <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">Orders Above ₹999</p>
+        </div>
+      </div>
+
+      <div className="px-4 mb-6">
+        <div className="flex items-center bg-white p-4 rounded-2xl shadow-sm border border-gray-100 gap-3 text-gray-400">
+          <Search className="w-5 h-5 text-gray-300" />
+          <input type="text" placeholder="किताब या स्कूल खोजें..." className="bg-transparent outline-none flex-1 text-sm font-bold" data-testid="search-input" />
+          <Mic className="w-5 h-5 text-pink-500" />
+        </div>
+      </div>
+
+      {recentlyViewed.length > 0 && (
+        <div className="px-4 mb-6 text-left">
+          <h3 className="font-bold text-gray-400 mb-3 text-[10px] uppercase tracking-widest flex items-center gap-2"><Eye className="w-3 h-3" /> हाल ही में देखे गए</h3>
+          <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2">
+            {recentlyViewed.map((p) => (
+              <div key={p.id} onClick={() => onProductClick(p)} className="min-w-[80px] text-center cursor-pointer" data-testid={`recent-product-${p.id}`}>
+                <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border flex items-center justify-center overflow-hidden mb-1">
+                  <img src={p.img} className="w-full h-full object-cover" alt={p.name} />
+                </div>
+                <p className="text-[8px] font-black line-clamp-1 text-gray-500 uppercase">{p.name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="px-4 text-left">
+        <h3 className="font-bold text-gray-800 mb-4 text-[11px] uppercase tracking-widest flex items-center gap-2"><Star className="w-3 h-3 text-pink-500 fill-pink-500" /> New Arrivals</h3>
+        <div className="grid grid-cols-2 gap-4">
+          {products.map((prod) => (
+            <div key={prod.id} className="bg-white rounded-[2.5rem] p-3 border border-gray-100 shadow-sm relative group overflow-hidden active:scale-95 transition-transform" data-testid={`product-${prod.id}`}>
+              <div onClick={() => onProductClick(prod)} className="w-full aspect-square bg-gray-50 rounded-3xl mb-3 flex items-center justify-center overflow-hidden cursor-pointer">
+                <img src={prod.img} className="w-full h-full object-cover" alt={prod.name} />
+              </div>
+              <h4 onClick={() => onProductClick(prod)} className="text-[10px] font-black text-gray-800 line-clamp-1 cursor-pointer uppercase">{prod.name}</h4>
+              <div className="flex justify-between items-center mt-1">
+                <div className="flex flex-col font-black">
+                  <span className="text-pink-600 text-xs">₹{prod.price}</span>
+                  <span className="text-[8px] text-gray-300 line-through">₹{prod.old_price || prod.price + 50}</span>
+                </div>
+                <button onClick={() => addToCart(prod)} className="bg-pink-100 text-pink-600 p-1.5 rounded-lg active:scale-90" data-testid={`add-to-cart-${prod.id}`}><Plus className="w-4 h-4" /></button>
+              </div>
+              <button onClick={() => { addToCart(prod); setActiveTab('Cart'); }} className="w-full mt-3 bg-pink-500 text-white py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-md" data-testid={`buy-now-${prod.id}`}>Buy Now</button>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
-}
+
+  const renderDetails = () => selectedProduct && (
+    <div className="animate-fadeIn pb-32 bg-white min-h-screen relative text-left" data-testid="product-details">
+      <div className="p-4 flex justify-between items-center">
+        <span className="bg-pink-100 text-pink-600 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-tighter">
+          {selectedProduct.discount || "SALE"}
+        </span>
+        <div className="flex gap-4">
+          <Share2 className="w-5 h-5 text-gray-400" />
+          <Heart 
+            className={`w-5 h-5 cursor-pointer ${wishlist.find(p => p.id === selectedProduct.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
+            onClick={() => toggleWishlist(selectedProduct.id)}
+            data-testid="wishlist-toggle"
+          />
+        </div>
+      </div>
+      <div className="w-full aspect-square bg-pink-50 flex items-center justify-center overflow-hidden mb-6">
+        <img src={selectedProduct.img} className="w-full h-full object-cover" alt={selectedProduct.name} />
+      </div>
+      <div className="px-5">
+        <h2 className="text-2xl font-black text-gray-800 leading-tight uppercase italic">{selectedProduct.name}</h2>
+        <p className="text-gray-400 font-bold text-sm mb-4 uppercase">{selectedProduct.author}</p>
+        <div className="flex items-center gap-3 mb-6">
+          <span className="text-3xl font-black text-pink-600">₹{selectedProduct.price}</span>
+          <span className="text-pink-200 font-bold text-sm line-through">₹{selectedProduct.old_price || selectedProduct.price + 50}</span>
+        </div>
+
+        <div className="bg-gray-50 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-y-4">
+          <div><p className="text-[9px] font-bold text-gray-400 uppercase">Publisher</p><p className="text-xs font-black">{selectedProduct.publisher || 'Bharti Bhawan'}</p></div>
+          <div><p className="text-[9px] font-bold text-gray-400 uppercase">Language</p><p className="text-xs font-black">{selectedProduct.lang || 'English'}</p></div>
+          <div><p className="text-[9px] font-bold text-gray-400 uppercase">Pages</p><p className="text-xs font-black">{selectedProduct.pages || '450'}</p></div>
+          <div><p className="text-[9px] font-bold text-gray-400 uppercase">Edition</p><p className="text-xs font-black">{selectedProduct.edition || '2025'}</p></div>
+        </div>
+
+        <h3 className="font-black text-sm mb-2 uppercase tracking-widest text-gray-400">Description</h3>
+        <p className="text-sm text-gray-500 leading-relaxed mb-8">{selectedProduct.desc}</p>
+      </div>
+      
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 flex gap-3 z-[100] shadow-lg max-w-md mx-auto">
+        <button onClick={() => addToCart(selectedProduct)} className="flex-1 border-2 border-pink-500 text-pink-500 font-black py-4 rounded-2xl text-[10px] uppercase flex items-center justify-center gap-2 active:bg-pink-50" data-testid="add-to-cart-details"><ShoppingCart className="w-4 h-4" /> Add to Cart</button>
+        <button onClick={() => { addToCart(selectedProduct); setActiveTab('Cart'); }} className="flex-1 bg-pink-500 text-white font-black py-4 rounded-2xl text-[10px] uppercase shadow-lg flex items-center justify-center gap-2 active:scale-95" data-testid="buy-now-details"><Zap className="w-4 h-4 fill-white" /> Buy Now</button>
+      </div>
+    </div>
+  );
+
+  const renderCart = () => {
+    const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const delivery = cartTotal > 0 && cartTotal < 999 ? 29 : 0;
+    const finalBill = cartTotal + delivery + 5;
+
+    return (
+      <div className="p-4 pb-32 animate-fadeIn bg-gray-50 min-h-screen text-left" data-testid="cart-page">
+        <h2 className="text-xl font-black text-gray-800 mb-6 uppercase italic flex items-center gap-2"><ShoppingBag className="w-6 h-6 text-pink-500" /> My Bag</h2>
+        
+        {cart.length === 0 ? (
+          <div className="p-20 text-center opacity-30 flex flex-col items-center h-[70vh] justify-center">
+            <ShoppingBag className="w-16 h-16 mb-4" /><p className="font-black uppercase italic tracking-widest text-xs">झोला खाली है</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {cart.map(item => (
+              <div key={item.id} className="flex bg-white p-3 rounded-[2rem] items-center justify-between border border-gray-100 shadow-sm" data-testid={`cart-item-${item.id}`}>
+                <div className="flex items-center gap-3">
+                  <img src={item.img} className="w-14 h-14 rounded-2xl object-cover" alt={item.name} />
+                  <div className="font-black">
+                    <h4 className="text-[11px] uppercase line-clamp-1">{item.name}</h4>
+                    <p className="text-pink-600 text-[10px]">₹{item.price} x {item.qty}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setCart(cart.map(i => i.id === item.id ? { ...i, qty: Math.max(1, i.qty - 1) } : i))} className="p-1 text-gray-400" data-testid={`decrease-qty-${item.id}`}><Minus className="w-3 h-3" /></button>
+                  <span className="text-xs font-black" data-testid={`qty-${item.id}`}>{item.qty}</span>
+                  <button onClick={() => setCart(cart.map(i => i.id === item.id ? { ...i, qty: i.qty + 1 } : i))} className="p-1 text-gray-400" data-testid={`increase-qty-${item.id}`}><Plus className="w-3 h-3" /></button>
+                  <button onClick={() => setCart(cart.filter(i => i.id !== item.id))} className="p-1 text-red-400 ml-2" data-testid={`remove-${item.id}`}><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+            ))}
+
+            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100">
+              <h4 className="text-[10px] font-black uppercase text-gray-400 mb-4 tracking-widest">Payment Methods</h4>
+              <div className="space-y-3">
+                {[{id: 'UPI', label: 'UPI Scan & Pay', icon: QrCode}, {id: 'COD', label: 'Cash on Delivery', icon: Truck}, {id: 'Snapmint', label: 'Snapmint EMI', icon: Percent}].map(method => (
+                  <div 
+                    key={method.id}
+                    onClick={() => setPayMethod(method.id)} 
+                    className={`flex items-center justify-between p-4 rounded-2xl border-2 transition-all cursor-pointer ${payMethod === method.id ? 'border-pink-500 bg-pink-50' : 'border-gray-50'}`}
+                    data-testid={`payment-method-${method.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <method.icon className={`w-5 h-5 ${payMethod === method.id ? 'text-pink-500' : 'text-gray-400'}`} />
+                      <span className={`text-xs font-black uppercase tracking-widest ${payMethod === method.id ? 'text-pink-600' : 'text-gray-500'}`}>{method.label}</span>
+                    </div>
+                    {payMethod === method.id && <CheckCircle2 className="w-4 h-4 text-pink-500" />}
+                  </div>
+                ))}
+              </div>
+
+              {payMethod === 'UPI' && (
+                <div className="mt-4 p-4 border-2 border-dashed border-pink-200 bg-pink-50/50 rounded-2xl text-center animate-fadeIn">
+                  <QrCode className="w-24 h-24 mx-auto mb-2 bg-white p-2 rounded-xl shadow-sm" />
+                  <p className="text-[10px] font-black text-gray-600">UPI ID: 9608663140@upi</p>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white p-6 rounded-[2rem] shadow-xl border-t-4 border-pink-500">
+              <div className="space-y-2 text-[11px] font-bold text-gray-500 mb-4 font-black">
+                <div className="flex justify-between"><span>Subtotal</span><span data-testid="subtotal">₹{cartTotal}</span></div>
+                <div className="flex justify-between"><span>Delivery</span><span className={delivery === 0 ? 'text-green-500' : ''} data-testid="delivery">{delivery === 0 ? 'FREE' : `₹${delivery}`}</span></div>
+                <div className="flex justify-between"><span>Fee</span><span>₹5</span></div>
+                <hr className="border-pink-50" />
+                <div className="flex justify-between text-base font-black text-pink-600 uppercase italic"><span>Total</span><span data-testid="total">₹{finalBill}</span></div>
+              </div>
+              <button onClick={handleOrder} className="w-full bg-pink-500 text-white font-black py-4 rounded-xl shadow-lg uppercase text-xs" data-testid="confirm-order">Confirm Order</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderProfile = () => (
+    <div className="bg-gray-50 min-h-screen pb-24 animate-fadeIn text-left" data-testid="profile-page">
+      {!token ? (
+        <div className="p-10 flex flex-col items-center justify-center min-h-[70vh]">
+          <User className="w-20 h-20 text-pink-500 mb-8" />
+          <h2 className="text-xl font-black uppercase tracking-widest italic mb-6">Login / Register</h2>
+          <div className="w-full space-y-4">
+            <input 
+              type="text" 
+              placeholder="नाम" 
+              className="w-full bg-white border-2 border-gray-100 rounded-2xl p-4 text-sm font-black outline-none focus:border-pink-300" 
+              value={authData.name}
+              onChange={(e) => setAuthData({ ...authData, name: e.target.value })}
+              data-testid="auth-name"
+            />
+            <input 
+              type="tel" 
+              placeholder="फोन नंबर" 
+              className="w-full bg-white border-2 border-gray-100 rounded-2xl p-4 text-sm font-black outline-none focus:border-pink-300" 
+              value={authData.phone}
+              onChange={(e) => setAuthData({ ...authData, phone: e.target.value })}
+              data-testid="auth-phone"
+            />
+            <input 
+              type="password" 
+              placeholder="पासवर्ड" 
+              className="w-full bg-white border-2 border-gray-100 rounded-2xl p-4 text-sm font-black outline-none focus:border-pink-300" 
+              value={authData.password}
+              onChange={(e) => setAuthData({ ...authData, password: e.target.value })}
+              data-testid="auth-password"
+            />
+            <button onClick={handleAuth} className="w-full bg-pink-500 text-white font-black py-4 rounded-2xl uppercase text-xs shadow-lg" data-testid="auth-submit">
+              {authMode === 'register' ? 'Register' : 'Login'}
+            </button>
+            <p className="text-center text-[10px] font-bold text-gray-400">
+              {authMode === 'register' ? 'Already have account?' : "Don't have account?"}{' '}
+              <span className="text-pink-500 cursor-pointer" onClick={() => setAuthMode(authMode === 'register' ? 'login' : 'register')} data-testid="toggle-auth-mode">
+                {authMode === 'register' ? 'Login' : 'Register'}
+              </span>
+            </p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col items-center py-12 bg-white mb-4 rounded-b-[3.5rem] shadow-sm">
+            <div className="w-32 h-32 bg-pink-50 rounded-full border-4 border-white shadow-md flex items-center justify-center relative shadow-pink-100">
+              <User className="w-16 h-16 text-pink-200" />
+            </div>
+            <h2 className="mt-4 text-2xl font-black text-gray-800 uppercase italic tracking-tighter">{user?.name || 'USER'}</h2>
+            <p className="text-gray-400 text-[10px] font-black mt-1 tracking-widest">+91 {user?.phone}</p>
+          </div>
+          <div className="px-4 space-y-3 pb-10">
+            {[
+              { id: 'Orders', title: 'मेरे ऑर्डर्स', sub: 'ORDER HISTORY', icon: Package },
+              { id: 'Saved', title: 'विशलिस्ट', sub: 'SAVED FOR LATER', icon: Heart },
+              { id: 'Address', title: 'सेव एड्रेस', sub: 'BAKHTIARPUR 803212', icon: MapPin },
+              { id: 'SchoolClass', title: 'स्कूल और क्लास', sub: 'DAV SCHOOL - 10TH', icon: School },
+              { id: 'Demand', title: 'किताब की मांग', sub: 'DEMAND CENTER', icon: Zap },
+              { id: 'Help', title: 'सहायता केंद्र', sub: 'WHATSAPP SUPPORT', icon: MessageCircle },
+              { id: 'Logout', title: 'लॉगआउट', sub: 'SIGN OUT', icon: LogOut },
+            ].map((item) => (
+              <div 
+                key={item.id} 
+                onClick={() => item.id === 'Help' ? window.open('https://wa.me/919608663140') : item.id === 'Logout' ? handleLogout() : setActiveTab(item.id)} 
+                className="flex items-center justify-between bg-white p-5 rounded-[2.5rem] shadow-sm border border-gray-50 active:scale-95 cursor-pointer"
+                data-testid={`profile-menu-${item.id}`}
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center border border-gray-100 shadow-inner"><item.icon className="w-6 h-6 text-pink-500" /></div>
+                  <div className="text-left font-black tracking-tighter uppercase"><h4 className="text-sm tracking-tighter">{item.title}</h4><p className="text-[9px] text-gray-400 font-bold">{item.sub}</p></div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-300" />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  const renderOrders = () => (
+    <div className="p-4 space-y-4 animate-fadeIn pb-24" data-testid="orders-page">
+      <h2 className="text-xl font-black text-gray-800 mb-4 uppercase italic">My Orders</h2>
+      {orders.length === 0 ? (
+        <div className="p-20 text-center opacity-30 flex flex-col items-center">
+          <Package className="w-16 h-16 mb-4" /><p className="font-black uppercase italic tracking-widest text-xs">कोई ऑर्डर नहीं</p>
+        </div>
+      ) : (
+        orders.map(o => (
+          <div key={o.id} className="bg-white p-5 rounded-[2.5rem] flex justify-between shadow-sm" data-testid={`order-${o.id}`}>
+            <div>
+              <p className="text-[9px] font-black text-gray-400 uppercase">ID: {o.id.substring(0, 8)}</p>
+              <h4 className="text-xs font-black uppercase italic">{o.items?.[0]?.name || 'Order'}</h4>
+              <p className="text-pink-600 text-sm font-black italic">₹{o.total}</p>
+            </div>
+            <span className="text-[8px] font-black bg-green-50 text-green-500 px-3 py-1 rounded-full uppercase tracking-widest h-fit">{o.status}</span>
+          </div>
+        ))
+      )}
+    </div>
+  );
+
+  const renderSaved = () => (
+    <div className="p-4 space-y-4 animate-fadeIn pb-24" data-testid="saved-page">
+      <h2 className="text-xl font-black text-gray-800 mb-4 uppercase italic">Wishlist</h2>
+      {wishlist.length === 0 ? (
+        <div className="p-20 text-center opacity-30 flex flex-col items-center">
+          <Heart className="w-16 h-16 mb-4" /><p className="font-black uppercase italic tracking-widest text-xs">कुछ सेव नहीं है</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
+          {wishlist.map(prod => (
+            <div key={prod.id} className="bg-white rounded-[2.5rem] p-3 border border-gray-100 shadow-sm" data-testid={`wishlist-product-${prod.id}`}>
+              <div onClick={() => onProductClick(prod)} className="w-full aspect-square bg-gray-50 rounded-3xl mb-3 flex items-center justify-center overflow-hidden cursor-pointer">
+                <img src={prod.img} className="w-full h-full object-cover" alt={prod.name} />
+              </div>
+              <h4 className="text-[10px] font-black text-gray-800 line-clamp-1 uppercase">{prod.name}</h4>
+              <p className="text-pink-600 text-xs font-black">₹{prod.price}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const renderAdminPanel = () => (
+    <div className="p-4 bg-gray-50 min-h-screen pb-24 text-left" data-testid="admin-panel">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-xl font-black text-gray-800 uppercase italic tracking-tighter">Merchant Dashboard</h2>
+        <button onClick={() => { setIsAdminLoggedIn(false); setActiveTab('Home'); }} className="text-red-500 font-black text-[10px] uppercase" data-testid="admin-logout">Logout</button>
+      </div>
+      {adminView === 'Menu' ? (
+        <div className="grid grid-cols-2 gap-4">
+          {[
+            { id: 'Items', label: 'Items Bar', icon: List, color: 'bg-green-400' },
+            { id: 'Orders', label: 'Orders', icon: Package, color: 'bg-orange-400' },
+          ].map(m => (
+            <div key={m.id} onClick={() => setAdminView(m.id)} className={`${m.color} p-6 rounded-[2.5rem] text-white shadow-lg active:scale-95 transition-all cursor-pointer`} data-testid={`admin-menu-${m.id}`}>
+              <m.icon className="w-8 h-8 mb-2" /><h4 className="text-sm font-black tracking-tight uppercase">{m.label}</h4>
+            </div>
+          ))}
+        </div>
+      ) : adminView === 'Items' ? (
+        <div className="space-y-4 animate-fadeIn">
+          <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm mb-6">
+            <h3 className="font-black text-xs uppercase tracking-widest text-pink-500 mb-4 flex items-center gap-2"><Sparkles className="w-4 h-4" /> Add New Item</h3>
+            <div className="space-y-4">
+              <div className="relative w-full h-40 bg-gray-50 border-2 border-dashed border-gray-200 rounded-[2rem] flex flex-col items-center justify-center overflow-hidden">
+                {uploadingImage ? <Loader2 className="w-10 h-10 text-pink-500 animate-spin" /> : newItem.img ? <img src={newItem.img} className="w-full h-full object-cover" alt="Preview" /> : <><Camera className="w-10 h-10 text-gray-300 mb-2" /><span className="text-[10px] font-black text-gray-400 uppercase">Click to add Photo</span></>}
+                <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => { if (e.target.files[0]) uploadToCloudinary(e.target.files[0]); }} data-testid="product-image-upload" />
+              </div>
+              <input type="text" placeholder="Book Name" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} data-testid="product-name" />
+              <div className="flex gap-3">
+                <input type="number" placeholder="MRP" className="flex-1 p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newItem.old_price} onChange={(e) => setNewItem({ ...newItem, old_price: e.target.value })} data-testid="product-mrp" />
+                <input type="number" placeholder="दाम" className="flex-1 p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newItem.price} onChange={(e) => setNewItem({ ...newItem, price: e.target.value })} data-testid="product-price" />
+              </div>
+              <input type="text" placeholder="Author" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newItem.author} onChange={(e) => setNewItem({ ...newItem, author: e.target.value })} data-testid="product-author" />
+              <textarea placeholder="Description..." className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none min-h-[100px]" value={newItem.desc} onChange={(e) => setNewItem({ ...newItem, desc: e.target.value })} data-testid="product-desc" />
+              <button onClick={handleAddProduct} className="w-full bg-gray-900 text-white font-black py-5 rounded-[2rem] text-xs uppercase tracking-widest shadow-xl active:scale-95 transition-all" data-testid="publish-product">Publish Now</button>
+            </div>
+          </div>
+          <div className="space-y-3 pb-10">
+            <h3 className="font-black text-xs uppercase tracking-widest text-gray-400 mb-4">All Products</h3>
+            {products.map(p => (
+              <div key={p.id} className="bg-white p-4 rounded-3xl flex items-center justify-between border border-gray-100 shadow-sm" data-testid={`admin-product-${p.id}`}>
+                <div className="flex items-center gap-3">
+                  <img src={p.img} className="w-12 h-12 rounded-xl object-cover" alt={p.name} />
+                  <div>
+                    <h4 className="text-[10px] font-black uppercase">{p.name}</h4>
+                    <p className="text-pink-600 text-[10px] font-black">₹{p.price}</p>
+                  </div>
+                </div>
+                <button onClick={() => handleDeleteProduct(p.id)} className="p-3 bg-red-50 text-red-400 rounded-2xl" data-testid={`delete-product-${p.id}`}><Trash2 className="w-4 h-4" /></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : adminView === 'Orders' ? (
+        <div className="space-y-3 pb-10">
+          <h3 className="font-black text-xs uppercase tracking-widest text-gray-400 mb-4">All Orders</h3>
+          {adminOrders.length === 0 ? (
+            <div className="p-20 text-center opacity-30"><Package className="w-16 h-16 mx-auto mb-4" /><p className="font-black uppercase">No orders</p></div>
+          ) : (
+            adminOrders.map(o => (
+              <div key={o.id} className="bg-white p-5 rounded-[2.5rem] shadow-sm" data-testid={`admin-order-${o.id}`}>
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <p className="text-[9px] font-black text-gray-400 uppercase">ID: {o.id.substring(0, 8)}</p>
+                    <h4 className="text-xs font-black uppercase">{o.customer_name}</h4>
+                    <p className="text-[10px] text-gray-500">{o.customer_phone}</p>
+                  </div>
+                  <span className="text-pink-600 text-sm font-black">₹{o.total}</span>
+                </div>
+                <div className="text-[10px] font-bold text-gray-500">
+                  {o.items?.map((item, i) => <p key={i}>{item.name} x{item.qty}</p>)}
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-[8px] font-black bg-green-50 text-green-500 px-3 py-1 rounded-full uppercase">{o.status}</span>
+                  <span className="text-[8px] font-black text-gray-400">{o.payment_method}</span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <div className="max-w-md mx-auto min-h-screen bg-white font-sans text-gray-800 relative select-none shadow-2xl border-x overflow-x-hidden">
+      {message && <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[200] bg-gray-900 text-white px-6 py-3 rounded-2xl text-[10px] font-black uppercase shadow-2xl animate-slideUp" data-testid="toast-message">{message}</div>}
+      
+      {orderSuccess && (
+        <div className="fixed inset-0 bg-black/50 z-[300] flex items-center justify-center" data-testid="order-success-modal">
+          <div className="bg-white p-10 rounded-[3rem] text-center max-w-sm mx-4 animate-fadeIn">
+            <CheckCircle2 className="w-20 h-20 text-green-500 mx-auto mb-4" />
+            <h3 className="text-2xl font-black text-gray-800 mb-2 uppercase italic">Order Placed!</h3>
+            <p className="text-sm text-gray-500 font-bold">आपका ऑर्डर सफलतापूर्वक प्लेस हो गया है</p>
+          </div>
+        </div>
+      )}
+
+      <Header cartCount={cart.reduce((sum, i) => sum + i.qty, 0)} setActiveTab={setActiveTab} activeTab={activeTab} onBack={handleBack} />
+      
+      <main className="min-h-screen">
+        {activeTab === 'Home' && renderHome()}
+        {activeTab === 'Details' && renderDetails()}
+        {activeTab === 'Cart' && renderCart()}
+        {activeTab === 'Profile' && renderProfile()}
+        {activeTab === 'Orders' && renderOrders()}
+        {activeTab === 'Saved' && renderSaved()}
+        {activeTab === 'Address' && <div className="p-8 animate-fadeIn"><div className="bg-white p-8 rounded-[3rem] border-2 border-pink-50 text-left"><MapPin className="text-pink-500 mb-4" /><h4 className="font-black uppercase tracking-widest">{user?.name || 'Vikash Prajapati'}</h4><p className="text-xs text-gray-400 leading-relaxed font-black">{user?.addresses?.[0]?.address || 'Bakhtiarpur, Ward 12, Patna, Bihar - 803212'}</p></div></div>}
+        {activeTab === 'Demand' && <div className="p-4 animate-fadeIn"><div className="bg-white p-6 rounded-[2rem] space-y-4 text-left"><h4 className="font-black uppercase text-xs text-gray-400 ml-2 italic">Book Demand Form</h4><input type="text" placeholder="Book Name" className="w-full p-4 bg-gray-50 rounded-2xl outline-none text-xs font-black" data-testid="demand-book-name" /><button onClick={() => { showStatus('Maang Darj Ho Gayi!'); setActiveTab('Home'); }} className="w-full bg-pink-500 text-white py-4 rounded-2xl font-black uppercase text-xs active:scale-95 shadow-lg" data-testid="demand-submit">Bhejen</button></div></div>}
+        
+        {activeTab === 'AdminAuth' && (
+          <div className="p-10 flex flex-col items-center justify-center min-h-[70vh] text-center animate-fadeIn">
+            <Shield className="w-20 h-20 text-pink-500 mb-8" /><h2 className="text-xl font-black uppercase tracking-widest italic">Merchant Hub</h2>
+            <input 
+              type="password" 
+              placeholder="••••••••" 
+              className="w-full bg-white border-2 border-gray-100 rounded-2xl p-5 text-center text-xl font-black outline-none mb-4 focus:border-pink-300 transition-all shadow-sm" 
+              onKeyDown={(e) => { if (e.key === 'Enter' && e.target.value === 'Rohitroy1234@') { setIsAdminLoggedIn(true); setActiveTab('AdminPanel'); }}} 
+              data-testid="admin-password"
+            />
+            <p className="text-[8px] text-gray-400 font-bold uppercase italic">Enter Password and hit Enter</p>
+          </div>
+        )}
+
+        {activeTab === 'AdminPanel' && isAdminLoggedIn && renderAdminPanel()}
+      </main>
+
+      {chatOpen && (
+        <div className="fixed bottom-24 right-4 w-80 h-96 bg-white rounded-[2rem] shadow-2xl border border-gray-100 z-[200] flex flex-col" data-testid="chatbot">
+          <div className="p-4 border-b flex justify-between items-center">
+            <h3 className="font-black text-sm uppercase">AI सहायक</h3>
+            <button onClick={() => setChatOpen(false)} data-testid="close-chat"><X className="w-5 h-5 text-gray-400" /></button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {chatMessages.map((msg, i) => (
+              <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[80%] p-3 rounded-2xl text-xs ${msg.role === 'user' ? 'bg-pink-500 text-white' : 'bg-gray-100 text-gray-800'}`}>
+                  {msg.text}
+                </div>
+              </div>
+            ))}
+            {chatLoading && <div className="flex justify-start"><Loader2 className="w-5 h-5 text-pink-500 animate-spin" /></div>}
+          </div>
+          <div className="p-4 border-t flex gap-2">
+            <input 
+              type="text" 
+              placeholder="पूछें..." 
+              className="flex-1 bg-gray-50 p-3 rounded-xl text-xs outline-none" 
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && sendChatMessage()}
+              data-testid="chat-input"
+            />
+            <button onClick={sendChatMessage} className="bg-pink-500 text-white p-3 rounded-xl" data-testid="send-chat"><Send className="w-4 h-4" /></button>
+          </div>
+        </div>
+      )}
+
+      {!['Details', 'AdminPanel', 'AdminAuth', 'Cart'].includes(activeTab) && (
+        <div className="fixed bottom-24 right-4 flex flex-col gap-3 z-40">
+          <button onClick={() => setChatOpen(!chatOpen)} className="bg-purple-500 text-white p-4 rounded-full shadow-xl active:scale-90" data-testid="toggle-chat"><MessageCircle className="w-5 h-5" /></button>
+          <a href="tel:9608663140" className="bg-blue-500 text-white p-4 rounded-full shadow-xl active:scale-90"><Phone className="w-5 h-5" /></a>
+          <a href="https://wa.me/919608663140" className="bg-[#25D366] text-white p-4 rounded-full shadow-xl active:scale-90"><MessageCircle className="w-5 h-5" /></a>
+        </div>
+      )}
+
+      {!['Details'].includes(activeTab) && (
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around p-2 pb-4 z-[90] shadow-lg max-w-md mx-auto">
+          {[
+            { id: 'Home', icon: Home, label: 'HOME' },
+            { id: 'Category', icon: LayoutGrid, label: 'CATEGORY' },
+            { id: 'Saved', icon: Heart, label: 'SAVED' },
+            { id: 'Profile', icon: User, label: 'PROFILE' },
+            { id: 'Admin', icon: Shield, label: 'ADMIN' }
+          ].map((tab) => {
+            const isActive = activeTab === tab.id || (tab.id === 'Profile' && !['Home', 'Category', 'Saved', 'Admin', 'AdminAuth', 'Cart', 'Orders', 'Address', 'Demand'].includes(activeTab)) || (activeTab === 'AdminPanel' && tab.id === 'Admin');
+            return (
+              <button key={tab.id} onClick={() => setActiveTab(tab.id === 'Admin' ? 'AdminAuth' : tab.id)} className={`flex flex-col items-center p-2 rounded-2xl transition-all ${isActive ? 'text-pink-500 bg-pink-50 font-black' : 'text-gray-400'}`} data-testid={`nav-${tab.id}`}>
+                <tab.icon className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.5px]' : 'stroke-[2px]'}`} />
+                <span className="text-[8px] font-black uppercase tracking-widest">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-slideUp { animation: slideUp 0.3s ease-out forwards; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        body { background-color: #fcfcfc; }
+        * { -webkit-tap-highlight-color: transparent; outline: none; }
+      `}} />
+    </div>
+  );
+};
 
 export default App;
