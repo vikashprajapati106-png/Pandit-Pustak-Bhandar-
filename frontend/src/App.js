@@ -912,6 +912,7 @@ const App = () => {
         .no-scrollbar::-webkit-scrollbar { display: none; }
         body { background-color: #fcfcfc; }
         * { -webkit-tap-highlight-color: transparent; outline: none; }
+        #emergent-badge { pointer-events: none !important; z-index: 9999 !important; }
       `}} />
     </div>
   );
