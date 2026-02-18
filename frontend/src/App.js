@@ -187,6 +187,93 @@ const App = () => {
     }
   };
 
+  const updateOrderStatus = async (orderId, newStatus) => {
+    try {
+      await axios.put(`${API}/admin/orders/${orderId}/status?status=${newStatus}`);
+      showStatus(`Order status updated to ${newStatus}!`);
+      loadAdminOrders();
+    } catch (err) {
+      showStatus('Error updating status!');
+    }
+  };
+
+  const deleteOrder = async (orderId) => {
+    if (!window.confirm('क्या आप इस order को delete करना चाहते हैं?')) return;
+    try {
+      await axios.delete(`${API}/admin/orders/${orderId}`);
+      showStatus('Order deleted!');
+      loadAdminOrders();
+    } catch (err) {
+      showStatus('Error deleting order!');
+    }
+  };
+
+  const sendWhatsAppMessage = (phone, orderDetails) => {
+    const message = `नमस्ते! आपका Order #${orderDetails.id.substring(0, 8)} confirm हो गया है।\n\nItems: ${orderDetails.items.map(i => `${i.name} x${i.qty}`).join(', ')}\nTotal: ₹${orderDetails.total}\n\nधन्यवाद! - पंडित पुस्तक बख्तियारपुर`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+  };
+
+  const printInvoice = (order) => {
+    const invoiceWindow = window.open('', '_blank');
+    invoiceWindow.document.write(`
+      <html>
+        <head>
+          <title>Invoice - ${order.id.substring(0, 8)}</title>
+          <style>
+            body { font-family: Arial; padding: 20px; }
+            .header { text-align: center; margin-bottom: 30px; }
+            .details { margin: 20px 0; }
+            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background: #ec4899; color: white; }
+            .total { font-size: 18px; font-weight: bold; text-align: right; margin-top: 20px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>पंडित पुस्तक</h1>
+            <p>बख्तियारपुर, पटना - 803212</p>
+            <p>Phone: 9608663140</p>
+          </div>
+          <div class="details">
+            <p><strong>Invoice #:</strong> ${order.id.substring(0, 8)}</p>
+            <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleDateString('hi-IN')}</p>
+            <p><strong>Customer:</strong> ${order.customer_name}</p>
+            <p><strong>Phone:</strong> ${order.customer_phone}</p>
+            <p><strong>Address:</strong> ${order.delivery_address?.address || 'N/A'}</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${order.items.map(item => `
+                <tr>
+                  <td>${item.name}</td>
+                  <td>${item.qty}</td>
+                  <td>₹${item.price}</td>
+                  <td>₹${item.price * item.qty}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="total">
+            <p>Delivery: ₹${order.delivery_fee || 0}</p>
+            <p>Total: ₹${order.total}</p>
+            <p>Payment: ${order.payment_method}</p>
+          </div>
+        </body>
+      </html>
+    `);
+    invoiceWindow.document.close();
+    invoiceWindow.print();
+  };
+
   const showStatus = (msg) => {
     setMessage(msg);
     setTimeout(() => setMessage(null), 3000);
