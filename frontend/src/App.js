@@ -114,6 +114,8 @@ const App = () => {
   const [notifications, setNotifications] = useState([]);
   const [newSchool, setNewSchool] = useState({ name: '', address: '', uniform_details: '' });
   const [newZone, setNewZone] = useState({ pincode: '', area_name: '', delivery_charge: 0, is_active: true });
+  const [selectedSchoolFilter, setSelectedSchoolFilter] = useState(null);
+  const [editingSchool, setEditingSchool] = useState(null);
 
   const sessionId = React.useMemo(() => localStorage.getItem('chat_session') || (() => {
     const id = 'session_' + Date.now();
