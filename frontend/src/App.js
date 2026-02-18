@@ -1452,16 +1452,18 @@ const App = () => {
                 gradient: 'from-pink-500 via-purple-500 to-blue-500'
               };
 
+              const isImageBanner = banner.type === 'image' && banner.image_url;
+
               return (
                 <div key={banner.id} className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm">
                   {/* Banner Preview */}
-                  <div className={`h-24 bg-gradient-to-r ${bgColors[banner.background_color] || bgColors.pink} p-4 text-white relative overflow-hidden`}>
-                    {banner.type === 'image' && banner.image_url && (
-                      <img src={banner.image_url} className="absolute inset-0 w-full h-full object-cover opacity-30" alt={banner.title} />
+                  <div className={`h-24 ${isImageBanner ? 'bg-gray-900' : `bg-gradient-to-r ${bgColors[banner.background_color] || bgColors.pink}`} p-4 text-white relative overflow-hidden`}>
+                    {isImageBanner && (
+                      <img src={banner.image_url} className="absolute inset-0 w-full h-full object-cover" alt={banner.title} />
                     )}
                     <div className="relative z-10">
-                      <h4 className="text-sm font-black">{banner.title}</h4>
-                      <p className="text-[9px] font-bold opacity-90">{banner.description}</p>
+                      <h4 className={`text-sm font-black ${isImageBanner ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : ''}`}>{banner.title}</h4>
+                      <p className={`text-[9px] font-bold opacity-90 ${isImageBanner ? 'drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]' : ''}`}>{banner.description}</p>
                     </div>
                   </div>
 
