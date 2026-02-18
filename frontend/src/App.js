@@ -93,6 +93,21 @@ const App = () => {
   const [editingCategory, setEditingCategory] = useState(null);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [orderDetailsModal, setOrderDetailsModal] = useState(false);
+  const [banners, setBanners] = useState([]);
+  const [newBanner, setNewBanner] = useState({
+    type: 'text',
+    title: '',
+    description: '',
+    image_url: '',
+    background_color: 'pink',
+    link_type: null,
+    link_value: '',
+    button_text: '',
+    is_active: true,
+    display_order: 0
+  });
+  const [editingBanner, setEditingBanner] = useState(null);
+  const [uploadingBannerImage, setUploadingBannerImage] = useState(false);
 
   const sessionId = React.useMemo(() => localStorage.getItem('chat_session') || (() => {
     const id = 'session_' + Date.now();
