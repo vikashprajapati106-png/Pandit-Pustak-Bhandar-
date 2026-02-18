@@ -91,6 +91,8 @@ const App = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [newCategory, setNewCategory] = useState({ name: '', description: '', icon: '' });
   const [editingCategory, setEditingCategory] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [orderDetailsModal, setOrderDetailsModal] = useState(false);
 
   const sessionId = React.useMemo(() => localStorage.getItem('chat_session') || (() => {
     const id = 'session_' + Date.now();
