@@ -1104,6 +1104,123 @@ const App = () => {
         </div>
       )}
 
+      {orderDetailsModal && selectedOrder && (
+        <div className="fixed inset-0 bg-black/50 z-[300] flex items-center justify-center p-4" onClick={() => setOrderDetailsModal(false)}>
+          <div className="bg-white rounded-[3rem] max-w-md w-full max-h-[80vh] overflow-y-auto animate-fadeIn" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 bg-white p-6 border-b flex justify-between items-center rounded-t-[3rem]">
+              <h3 className="text-lg font-black uppercase">Order Details</h3>
+              <button onClick={() => setOrderDetailsModal(false)} className="p-2 hover:bg-gray-100 rounded-full"><X className="w-5 h-5" /></button>
+            </div>
+            
+            <div className="p-6 space-y-4">
+              {/* Order Info */}
+              <div className="bg-gray-50 rounded-2xl p-4">
+                <p className="text-[10px] font-black text-gray-400 uppercase mb-2">Order Information</p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500 font-bold">Order ID:</span>
+                    <span className="font-black">#{selectedOrder.id.substring(0, 8)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500 font-bold">Date:</span>
+                    <span className="font-black">{new Date(selectedOrder.created_at).toLocaleString('hi-IN')}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500 font-bold">Status:</span>
+                    <span className={`font-black uppercase text-xs px-3 py-1 rounded-full ${
+                      selectedOrder.status === 'delivered' ? 'bg-green-100 text-green-600' :
+                      selectedOrder.status === 'shipped' ? 'bg-blue-100 text-blue-600' :
+                      selectedOrder.status === 'processing' ? 'bg-yellow-100 text-yellow-600' :
+                      selectedOrder.status === 'cancelled' ? 'bg-red-100 text-red-600' :
+                      'bg-gray-100 text-gray-600'
+                    }`}>{selectedOrder.status}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Customer Info */}
+              <div className="bg-gray-50 rounded-2xl p-4">
+                <p className="text-[10px] font-black text-gray-400 uppercase mb-2">Customer Details</p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500 font-bold">Name:</span>
+                    <span className="font-black">{selectedOrder.customer_name}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500 font-bold">Phone:</span>
+                    <span className="font-black">{selectedOrder.customer_phone}</span>
+                  </div>
+                  {selectedOrder.delivery_address?.address && (
+                    <div className="mt-2">
+                      <span className="text-gray-500 font-bold text-xs block mb-1">Address:</span>
+                      <p className="text-xs font-black text-gray-700">{selectedOrder.delivery_address.address}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Items */}
+              <div className="bg-gray-50 rounded-2xl p-4">
+                <p className="text-[10px] font-black text-gray-400 uppercase mb-3">Order Items</p>
+                <div className="space-y-2">
+                  {selectedOrder.items?.map((item, i) => (
+                    <div key={i} className="flex justify-between items-center py-2 border-b border-gray-200 last:border-0">
+                      <div className="flex-1">
+                        <p className="text-xs font-black">{item.name}</p>
+                        <p className="text-[10px] text-gray-500">₹{item.price} x {item.qty}</p>
+                      </div>
+                      <span className="text-sm font-black text-pink-600">₹{item.price * item.qty}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Payment Summary */}
+              <div className="bg-pink-50 rounded-2xl p-4">
+                <p className="text-[10px] font-black text-gray-400 uppercase mb-3">Payment Summary</p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 font-bold">Subtotal:</span>
+                    <span className="font-black">₹{selectedOrder.total - (selectedOrder.delivery_fee || 0) - 5}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 font-bold">Delivery:</span>
+                    <span className="font-black">₹{selectedOrder.delivery_fee || 0}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 font-bold">Fee:</span>
+                    <span className="font-black">₹5</span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t border-pink-200">
+                    <span className="text-pink-600 font-black text-base">Total:</span>
+                    <span className="text-pink-600 font-black text-base">₹{selectedOrder.total}</span>
+                  </div>
+                  <div className="flex justify-between pt-2">
+                    <span className="text-gray-600 font-bold">Payment Method:</span>
+                    <span className="font-black uppercase text-xs bg-white px-3 py-1 rounded-full">{selectedOrder.payment_method}</span>
+                  </div>
+                  {selectedOrder.razorpay_order_id && (
+                    <div className="mt-2 p-2 bg-blue-50 rounded-lg">
+                      <p className="text-[9px] font-bold text-blue-600">Razorpay ID: {selectedOrder.razorpay_order_id}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <button onClick={() => { sendWhatsAppMessage(selectedOrder.customer_phone, selectedOrder); setOrderDetailsModal(false); }} className="bg-green-500 text-white py-3 rounded-xl font-black text-xs uppercase flex items-center justify-center gap-2">
+                  <MessageCircle className="w-4 h-4" /> WhatsApp
+                </button>
+                <button onClick={() => { printInvoice(selectedOrder); setOrderDetailsModal(false); }} className="bg-blue-500 text-white py-3 rounded-xl font-black text-xs uppercase flex items-center justify-center gap-2">
+                  <Download className="w-4 h-4" /> Print
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Header cartCount={cart.reduce((sum, i) => sum + i.qty, 0)} setActiveTab={setActiveTab} activeTab={activeTab} onBack={handleBack} />
       
       <main className="min-h-screen">
