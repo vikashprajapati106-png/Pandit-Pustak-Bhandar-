@@ -1599,33 +1599,163 @@ const App = () => {
       ) : adminView === 'Schools' ? (
         <div className="space-y-4 animate-fadeIn pb-10">
           <div className="bg-white p-6 rounded-[2.5rem] border shadow-sm">
-            <h3 className="font-black text-xs uppercase text-pink-500 mb-4">Add School</h3>
+            <h3 className="font-black text-xs uppercase text-pink-500 mb-4 flex items-center gap-2">
+              <School className="w-4 h-4" /> {editingSchool ? 'Edit School' : 'Add School'}
+            </h3>
             <div className="space-y-3">
-              <input type="text" placeholder="School Name" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newSchool.name} onChange={(e) => setNewSchool({...newSchool, name: e.target.value})} />
-              <input type="text" placeholder="Address" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newSchool.address} onChange={(e) => setNewSchool({...newSchool, address: e.target.value})} />
-              <textarea placeholder="Uniform Details" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newSchool.uniform_details} onChange={(e) => setNewSchool({...newSchool, uniform_details: e.target.value})} />
-              <button onClick={async () => {
-                if (!newSchool.name) return showStatus('Name required!');
-                await axios.post(`${API}/schools`, newSchool);
-                showStatus('School added!');
-                setNewSchool({ name: '', address: '', uniform_details: '' });
-                const res = await axios.get(`${API}/schools`);
-                setSchools(res.data);
-              }} className="w-full bg-yellow-500 text-white font-black py-4 rounded-2xl text-xs uppercase">Add School</button>
+              <input 
+                type="text" 
+                placeholder="School Name" 
+                className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" 
+                value={newSchool.name} 
+                onChange={(e) => setNewSchool({...newSchool, name: e.target.value})} 
+                data-testid="school-name-input"
+              />
+              <input 
+                type="text" 
+                placeholder="Address" 
+                className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" 
+                value={newSchool.address} 
+                onChange={(e) => setNewSchool({...newSchool, address: e.target.value})} 
+              />
+              <textarea 
+                placeholder="Uniform Details" 
+                className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none min-h-[80px]" 
+                value={newSchool.uniform_details} 
+                onChange={(e) => setNewSchool({...newSchool, uniform_details: e.target.value})} 
+              />
+              
+              <div className="flex gap-3">
+                <button 
+                  onClick={async () => {
+                    if (!newSchool.name) return showStatus('Name required!');
+                    try {
+                      if (editingSchool) {
+                        await axios.put(`${API}/schools/${editingSchool}`, newSchool);
+                        showStatus('School updated!');
+                      } else {
+                        await axios.post(`${API}/schools`, newSchool);
+                        showStatus('School added!');
+                      }
+                      setNewSchool({ name: '', address: '', uniform_details: '' });
+                      setEditingSchool(null);
+                      loadSchools();
+                    } catch (err) {
+                      showStatus('Error!');
+                    }
+                  }} 
+                  className="flex-1 bg-yellow-500 text-white font-black py-4 rounded-2xl text-xs uppercase"
+                  data-testid="save-school-btn"
+                >
+                  {editingSchool ? 'Update' : 'Add'} School
+                </button>
+                {editingSchool && (
+                  <button 
+                    onClick={() => {
+                      setEditingSchool(null);
+                      setNewSchool({ name: '', address: '', uniform_details: '' });
+                    }}
+                    className="bg-gray-200 text-gray-600 px-6 py-4 rounded-2xl text-xs font-black"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
             </div>
           </div>
+
           <div className="space-y-3">
+            <h3 className="font-black text-xs uppercase tracking-widest text-gray-400">All Schools</h3>
+            {schools.length === 0 && (
+              <p className="text-center py-10 text-gray-400 text-xs">No schools yet</p>
+            )}
             {schools.map(school => (
-              <div key={school.id} className="bg-white p-4 rounded-3xl border shadow-sm">
-                <h4 className="text-sm font-black">{school.name}</h4>
-                <p className="text-[10px] text-gray-500">{school.address}</p>
-                <p className="text-[9px] text-gray-400">{school.uniform_details}</p>
-                <button onClick={async () => {
-                  await axios.delete(`${API}/schools/${school.id}`);
-                  showStatus('School deleted!');
-                  const res = await axios.get(`${API}/schools`);
-                  setSchools(res.data);
-                }} className="mt-2 bg-red-50 text-red-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase">Delete</button>
+              <div key={school.id} className="bg-white p-5 rounded-[2.5rem] border shadow-sm" data-testid={`school-item-${school.id}`}>
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex gap-3">
+                    <div className="w-12 h-12 bg-yellow-50 rounded-2xl flex items-center justify-center text-2xl">🏫</div>
+                    <div>
+                      <h4 className="text-sm font-black uppercase">{school.name}</h4>
+                      <p className="text-[10px] text-gray-500">{school.address}</p>
+                      {school.uniform_details && (
+                        <p className="text-[9px] text-gray-400 mt-1">Uniform: {school.uniform_details}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Product & Category Attachment Section */}
+                <div className="mt-4 space-y-2">
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-[9px] font-black text-gray-400 uppercase mb-2">Attached Products:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {products.filter(p => p.school === school.name).map(p => (
+                        <span key={p.id} className="text-[8px] bg-pink-100 text-pink-600 px-2 py-1 rounded-full font-black">
+                          {p.name}
+                        </span>
+                      ))}
+                      {products.filter(p => p.school === school.name).length === 0 && (
+                        <span className="text-[8px] text-gray-400">No products attached</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-[9px] font-black text-gray-400 uppercase mb-2">Attach Products:</p>
+                    <select 
+                      className="w-full p-2 bg-white rounded-lg text-[10px] font-black outline-none border border-gray-200"
+                      onChange={async (e) => {
+                        if (e.target.value) {
+                          try {
+                            await axios.put(`${API}/products/${e.target.value}`, {
+                              ...products.find(p => p.id === e.target.value),
+                              school: school.name
+                            });
+                            showStatus('Product attached to school!');
+                            loadProducts();
+                            e.target.value = '';
+                          } catch (err) {
+                            showStatus('Error attaching product!');
+                          }
+                        }
+                      }}
+                    >
+                      <option value="">Select product to attach...</option>
+                      {products.filter(p => !p.school || p.school !== school.name).map(p => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 mt-4">
+                  <button 
+                    onClick={() => {
+                      setEditingSchool(school.id);
+                      setNewSchool({
+                        name: school.name,
+                        address: school.address || '',
+                        uniform_details: school.uniform_details || ''
+                      });
+                    }}
+                    className="flex-1 bg-blue-50 text-blue-600 py-3 rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2"
+                    data-testid={`edit-school-${school.id}`}
+                  >
+                    <Edit className="w-3 h-3" /> Edit
+                  </button>
+                  <button 
+                    onClick={async () => {
+                      if (!window.confirm('Delete this school?')) return;
+                      await axios.delete(`${API}/schools/${school.id}`);
+                      showStatus('School deleted!');
+                      loadSchools();
+                    }}
+                    className="flex-1 bg-red-50 text-red-600 py-3 rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2"
+                    data-testid={`delete-school-${school.id}`}
+                  >
+                    <Trash2 className="w-3 h-3" /> Delete
+                  </button>
+                </div>
               </div>
             ))}
           </div>
