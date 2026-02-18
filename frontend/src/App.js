@@ -546,14 +546,59 @@ const App = () => {
   const renderHome = () => (
     <div className="animate-fadeIn pb-24 bg-gray-50" data-testid="home-page">
       <div className="flex overflow-x-auto gap-3 p-4 no-scrollbar">
-        <div className="min-w-[85%] h-36 bg-gradient-to-r from-pink-500 to-pink-400 rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left">
-          <h2 className="text-lg font-black italic">Session 2026!</h2>
-          <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">All School Sets Ready</p>
-        </div>
-        <div className="min-w-[85%] h-36 bg-gradient-to-r from-blue-500 to-blue-400 rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left">
-          <h2 className="text-lg font-black italic">Free Delivery!</h2>
-          <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">Orders Above ₹999</p>
-        </div>
+        {banners.length > 0 ? banners.map((banner) => {
+          const bgColors = {
+            pink: 'from-pink-500 to-pink-400',
+            blue: 'from-blue-500 to-blue-400',
+            green: 'from-green-500 to-green-400',
+            orange: 'from-orange-500 to-orange-400',
+            purple: 'from-purple-500 to-purple-400',
+            gradient: 'from-pink-500 via-purple-500 to-blue-500'
+          };
+          
+          return (
+            <div 
+              key={banner.id} 
+              onClick={() => {
+                if (banner.link_type === 'product' && banner.link_value) {
+                  const product = products.find(p => p.id === banner.link_value);
+                  if (product) onProductClick(product);
+                } else if (banner.link_type === 'category' && banner.link_value) {
+                  setSelectedCategory(banner.link_value);
+                  setActiveTab('Category');
+                  loadProducts(banner.link_value);
+                } else if (banner.link_type === 'external' && banner.link_value) {
+                  window.open(banner.link_value, '_blank');
+                }
+              }}
+              className={`min-w-[85%] h-36 bg-gradient-to-r ${bgColors[banner.background_color] || bgColors.pink} rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left relative overflow-hidden ${banner.link_type ? 'cursor-pointer active:scale-95 transition-transform' : ''}`}
+            >
+              {banner.type === 'image' && banner.image_url && (
+                <img src={banner.image_url} className="absolute inset-0 w-full h-full object-cover opacity-30" alt={banner.title} />
+              )}
+              <div className="relative z-10">
+                <h2 className="text-lg font-black italic">{banner.title}</h2>
+                {banner.description && <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">{banner.description}</p>}
+                {banner.button_text && (
+                  <button className="mt-2 bg-white/20 backdrop-blur-sm px-4 py-1 rounded-full text-[9px] font-black uppercase tracking-wider border border-white/30">
+                    {banner.button_text}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        }) : (
+          <>
+            <div className="min-w-[85%] h-36 bg-gradient-to-r from-pink-500 to-pink-400 rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left">
+              <h2 className="text-lg font-black italic">Session 2026!</h2>
+              <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">All School Sets Ready</p>
+            </div>
+            <div className="min-w-[85%] h-36 bg-gradient-to-r from-blue-500 to-blue-400 rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left">
+              <h2 className="text-lg font-black italic">Free Delivery!</h2>
+              <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">Orders Above ₹999</p>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="px-4 mb-6">
