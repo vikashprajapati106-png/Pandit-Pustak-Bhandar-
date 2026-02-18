@@ -935,21 +935,93 @@ const App = () => {
             <div className="p-20 text-center opacity-30"><Package className="w-16 h-16 mx-auto mb-4" /><p className="font-black uppercase">No orders</p></div>
           ) : (
             adminOrders.map(o => (
-              <div key={o.id} className="bg-white p-5 rounded-[2.5rem] shadow-sm" data-testid={`admin-order-${o.id}`}>
-                <div className="flex justify-between items-start mb-2">
+              <div key={o.id} className="bg-white p-5 rounded-[2.5rem] shadow-sm border border-gray-100" data-testid={`admin-order-${o.id}`}>
+                {/* Order Header */}
+                <div className="flex justify-between items-start mb-3">
                   <div>
-                    <p className="text-[9px] font-black text-gray-400 uppercase">ID: {o.id.substring(0, 8)}</p>
-                    <h4 className="text-xs font-black uppercase">{o.customer_name}</h4>
+                    <p className="text-[9px] font-black text-gray-400 uppercase">Order #{o.id.substring(0, 8)}</p>
+                    <p className="text-[8px] text-gray-400 font-bold">{new Date(o.created_at).toLocaleString('hi-IN')}</p>
+                    <h4 className="text-xs font-black uppercase mt-1">{o.customer_name}</h4>
                     <p className="text-[10px] text-gray-500">{o.customer_phone}</p>
+                    {o.delivery_address?.address && (
+                      <p className="text-[9px] text-gray-400 mt-1 max-w-[200px]">📍 {o.delivery_address.address}</p>
+                    )}
                   </div>
                   <span className="text-pink-600 text-sm font-black">₹{o.total}</span>
                 </div>
-                <div className="text-[10px] font-bold text-gray-500">
-                  {o.items?.map((item, i) => <p key={i}>{item.name} x{item.qty}</p>)}
+
+                {/* Order Items */}
+                <div className="bg-gray-50 rounded-2xl p-3 mb-3">
+                  <p className="text-[8px] font-black text-gray-400 uppercase mb-2">Items:</p>
+                  {o.items?.map((item, i) => (
+                    <div key={i} className="flex justify-between text-[10px] font-bold text-gray-600">
+                      <span>{item.name}</span>
+                      <span>₹{item.price} x {item.qty}</span>
+                    </div>
+                  ))}
                 </div>
+
+                {/* Status Dropdown */}
+                <div className="mb-3">
+                  <label className="text-[8px] font-black text-gray-400 uppercase block mb-1">Status:</label>
+                  <select 
+                    value={o.status}
+                    onChange={(e) => updateOrderStatus(o.id, e.target.value)}
+                    className={`w-full p-2 rounded-xl text-[10px] font-black uppercase border-2 outline-none ${
+                      o.status === 'delivered' ? 'bg-green-50 border-green-200 text-green-600' :
+                      o.status === 'shipped' ? 'bg-blue-50 border-blue-200 text-blue-600' :
+                      o.status === 'processing' ? 'bg-yellow-50 border-yellow-200 text-yellow-600' :
+                      o.status === 'cancelled' ? 'bg-red-50 border-red-200 text-red-600' :
+                      'bg-gray-50 border-gray-200 text-gray-600'
+                    }`}
+                    data-testid={`status-dropdown-${o.id}`}
+                  >
+                    <option value="pending">Pending ⏳</option>
+                    <option value="processing">Processing 🔄</option>
+                    <option value="shipped">Shipped 🚚</option>
+                    <option value="delivered">Delivered ✅</option>
+                    <option value="cancelled">Cancelled ❌</option>
+                  </select>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="grid grid-cols-2 gap-2">
+                  <button 
+                    onClick={() => sendWhatsAppMessage(o.customer_phone, o)}
+                    className="flex items-center justify-center gap-2 bg-green-50 text-green-600 py-3 rounded-xl text-[9px] font-black uppercase active:scale-95"
+                    data-testid={`whatsapp-${o.id}`}
+                  >
+                    <MessageCircle className="w-4 h-4" /> WhatsApp
+                  </button>
+                  <button 
+                    onClick={() => printInvoice(o)}
+                    className="flex items-center justify-center gap-2 bg-blue-50 text-blue-600 py-3 rounded-xl text-[9px] font-black uppercase active:scale-95"
+                    data-testid={`print-${o.id}`}
+                  >
+                    <Download className="w-4 h-4" /> Invoice
+                  </button>
+                  <button 
+                    onClick={() => { setSelectedOrder(o); setOrderDetailsModal(true); }}
+                    className="flex items-center justify-center gap-2 bg-purple-50 text-purple-600 py-3 rounded-xl text-[9px] font-black uppercase active:scale-95"
+                    data-testid={`details-${o.id}`}
+                  >
+                    <Eye className="w-4 h-4" /> Details
+                  </button>
+                  <button 
+                    onClick={() => deleteOrder(o.id)}
+                    className="flex items-center justify-center gap-2 bg-red-50 text-red-600 py-3 rounded-xl text-[9px] font-black uppercase active:scale-95"
+                    data-testid={`delete-order-${o.id}`}
+                  >
+                    <Trash2 className="w-4 h-4" /> Delete
+                  </button>
+                </div>
+
+                {/* Payment Badge */}
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="text-[8px] font-black bg-green-50 text-green-500 px-3 py-1 rounded-full uppercase">{o.status}</span>
                   <span className="text-[8px] font-black text-gray-400">{o.payment_method}</span>
+                  {o.razorpay_order_id && (
+                    <span className="text-[8px] font-black text-blue-400">RZP: {o.razorpay_order_id.substring(0, 10)}...</span>
+                  )}
                 </div>
               </div>
             ))
