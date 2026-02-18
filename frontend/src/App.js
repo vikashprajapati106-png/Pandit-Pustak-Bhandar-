@@ -158,9 +158,14 @@ const App = () => {
     localStorage.setItem('recentlyViewed', JSON.stringify(recentlyViewed));
   }, [recentlyViewed]);
 
-  const loadProducts = async (categoryFilter = null) => {
+  const loadProducts = async (categoryFilter = null, schoolFilter = null) => {
     try {
-      const url = categoryFilter ? `${API}/products?category=${encodeURIComponent(categoryFilter)}` : `${API}/products`;
+      let url = `${API}/products`;
+      const params = [];
+      if (categoryFilter) params.push(`category=${encodeURIComponent(categoryFilter)}`);
+      if (schoolFilter) params.push(`school=${encodeURIComponent(schoolFilter)}`);
+      if (params.length > 0) url += `?${params.join('&')}`;
+      
       const res = await axios.get(url);
       setProducts(res.data);
     } catch (err) {
