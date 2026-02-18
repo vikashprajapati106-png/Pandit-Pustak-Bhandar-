@@ -167,6 +167,76 @@ class BannerCreate(BaseModel):
     is_active: bool = True
     display_order: int = 0
 
+class School(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    address: Optional[str] = None
+    book_list: List[dict] = []
+    uniform_details: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SchoolCreate(BaseModel):
+    name: str
+    address: Optional[str] = None
+    book_list: List[dict] = []
+    uniform_details: Optional[str] = None
+
+class DeliveryZone(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    pincode: str
+    area_name: str
+    delivery_charge: float
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DeliveryZoneCreate(BaseModel):
+    pincode: str
+    area_name: str
+    delivery_charge: float
+    is_active: bool = True
+
+class AppSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    store_name: str = "पंडित पुस्तक"
+    store_address: str = "बख्तियारपुर, वार्ड 12, पटना, बिहार - 803212"
+    store_phone: str = "9608663140"
+    store_email: Optional[str] = None
+    whatsapp_number: str = "919608663140"
+    free_delivery_threshold: float = 999
+    delivery_fee: float = 29
+    tax_rate: float = 0
+    terms_conditions: Optional[str] = None
+    privacy_policy: Optional[str] = None
+    about_us: Optional[str] = None
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AppSettingsUpdate(BaseModel):
+    store_name: Optional[str] = None
+    store_address: Optional[str] = None
+    store_phone: Optional[str] = None
+    store_email: Optional[str] = None
+    whatsapp_number: Optional[str] = None
+    free_delivery_threshold: Optional[float] = None
+    delivery_fee: Optional[float] = None
+    tax_rate: Optional[float] = None
+    terms_conditions: Optional[str] = None
+    privacy_policy: Optional[str] = None
+    about_us: Optional[str] = None
+
+class Notification(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    type: str  # "new_order", "customer_query", "payment_confirmation", "low_stock"
+    title: str
+    message: str
+    is_read: bool = False
+    order_id: Optional[str] = None
+    customer_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 def create_token(user_id: str) -> str:
     payload = {
         'user_id': user_id,
