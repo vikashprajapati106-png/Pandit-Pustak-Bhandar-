@@ -273,6 +273,10 @@ async def get_all_orders():
 
 @api_router.put("/admin/orders/{order_id}/status")
 async def update_order_status(order_id: str, status: str):
+    valid_statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
+    if status not in valid_statuses:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    
     result = await db.orders.update_one(
         {'id': order_id},
         {'$set': {'status': status}}
@@ -280,6 +284,20 @@ async def update_order_status(order_id: str, status: str):
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Order not found")
     return {'message': 'Order status updated'}
+
+@api_router.delete("/admin/orders/{order_id}")
+async def delete_order(order_id: str):
+    result = await db.orders.delete_one({'id': order_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {'message': 'Order deleted'}
+
+@api_router.get("/admin/orders/{order_id}")
+async def get_order_details(order_id: str):
+    order = await db.orders.find_one({'id': order_id}, {'_id': 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order
 
 @api_router.post("/payments/razorpay/create-order")
 async def create_razorpay_order(amount: int):
