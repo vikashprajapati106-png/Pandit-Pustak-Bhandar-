@@ -159,6 +159,15 @@ const App = () => {
     }
   };
 
+  const loadBanners = async () => {
+    try {
+      const res = await axios.get(`${API}/banners?active_only=true`);
+      setBanners(res.data);
+    } catch (err) {
+      console.error('Failed to load banners', err);
+    }
+  };
+
   const loadUser = async () => {
     try {
       const res = await axios.get(`${API}/auth/me`, {
