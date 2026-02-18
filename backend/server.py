@@ -812,6 +812,26 @@ async def startup():
     if existing == 0:
         await db.products.insert_many(sample_products)
         logger.info("Sample products added")
+    
+    # Initialize delivery zones
+    sample_zones = [
+        {'id': str(uuid.uuid4()), 'pincode': '803212', 'area_name': 'Bakhtiarpur Ward 12', 'delivery_charge': 0, 'is_active': True, 'created_at': datetime.now(timezone.utc).isoformat()},
+        {'id': str(uuid.uuid4()), 'pincode': '803213', 'area_name': 'Bakhtiarpur Extension', 'delivery_charge': 0, 'is_active': True, 'created_at': datetime.now(timezone.utc).isoformat()}
+    ]
+    existing_zones = await db.delivery_zones.count_documents({})
+    if existing_zones == 0:
+        await db.delivery_zones.insert_many(sample_zones)
+        logger.info("Sample delivery zones added")
+    
+    # Initialize schools
+    sample_schools = [
+        {'id': str(uuid.uuid4()), 'name': 'DAV Public School', 'address': 'Bakhtiarpur', 'book_list': [], 'uniform_details': 'White shirt, Blue pants', 'created_at': datetime.now(timezone.utc).isoformat()},
+        {'id': str(uuid.uuid4()), 'name': 'Government High School', 'address': 'Bakhtiarpur', 'book_list': [], 'uniform_details': 'Khaki uniform', 'created_at': datetime.now(timezone.utc).isoformat()}
+    ]
+    existing_schools = await db.schools.count_documents({})
+    if existing_schools == 0:
+        await db.schools.insert_many(sample_schools)
+        logger.info("Sample schools added")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
