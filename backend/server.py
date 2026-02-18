@@ -544,6 +544,33 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup():
+    sample_banners = [
+        {
+            'id': str(uuid.uuid4()),
+            'type': 'text',
+            'title': 'Session 2026!',
+            'description': 'All School Sets Ready',
+            'background_color': 'pink',
+            'link_type': None,
+            'link_value': None,
+            'is_active': True,
+            'display_order': 1,
+            'created_at': datetime.now(timezone.utc).isoformat()
+        },
+        {
+            'id': str(uuid.uuid4()),
+            'type': 'text',
+            'title': 'Free Delivery!',
+            'description': 'Orders Above ₹999',
+            'background_color': 'blue',
+            'link_type': None,
+            'link_value': None,
+            'is_active': True,
+            'display_order': 2,
+            'created_at': datetime.now(timezone.utc).isoformat()
+        }
+    ]
+    
     sample_categories = [
         {
             'id': str(uuid.uuid4()),
