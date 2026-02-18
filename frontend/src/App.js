@@ -1201,6 +1201,325 @@ const App = () => {
             ))}
           </div>
         </div>
+      ) : adminView === 'Banners' ? (
+        <div className="space-y-4 animate-fadeIn pb-10">
+          {/* Add/Edit Banner Form */}
+          <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm mb-6">
+            <h3 className="font-black text-xs uppercase tracking-widest text-pink-500 mb-4 flex items-center gap-2">
+              <ImagePlus className="w-4 h-4" /> {editingBanner ? 'Edit Banner' : 'Add New Banner'}
+            </h3>
+            
+            <div className="space-y-4">
+              {/* Banner Type */}
+              <div>
+                <label className="text-[9px] font-black text-gray-400 uppercase block mb-2">Banner Type:</label>
+                <div className="flex gap-2">
+                  {['text', 'image'].map(type => (
+                    <button
+                      key={type}
+                      onClick={() => setNewBanner({...newBanner, type})}
+                      className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase ${newBanner.type === type ? 'bg-pink-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+                    >
+                      {type === 'text' ? '📝 Text Only' : '🖼️ Image + Text'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Image Upload (if type is image) */}
+              {newBanner.type === 'image' && (
+                <div className="relative w-full h-40 bg-gray-50 border-2 border-dashed border-gray-200 rounded-[2rem] flex flex-col items-center justify-center overflow-hidden">
+                  {uploadingBannerImage ? (
+                    <Loader2 className="w-10 h-10 text-pink-500 animate-spin" />
+                  ) : newBanner.image_url ? (
+                    <img src={newBanner.image_url} className="w-full h-full object-cover" alt="Banner" />
+                  ) : (
+                    <><Camera className="w-10 h-10 text-gray-300 mb-2" /><span className="text-[10px] font-black text-gray-400 uppercase">Click to Upload Banner Image</span></>
+                  )}
+                  <input 
+                    type="file" 
+                    className="absolute inset-0 opacity-0 cursor-pointer" 
+                    onChange={async (e) => {
+                      if (e.target.files[0]) {
+                        setUploadingBannerImage(true);
+                        try {
+                          const sigRes = await axios.get(`${API}/cloudinary/signature?folder=banners`);
+                          const formData = new FormData();
+                          formData.append('file', e.target.files[0]);
+                          formData.append('api_key', sigRes.data.api_key);
+                          formData.append('timestamp', sigRes.data.timestamp);
+                          formData.append('signature', sigRes.data.signature);
+                          formData.append('folder', sigRes.data.folder);
+                          const uploadRes = await axios.post(`https://api.cloudinary.com/v1_1/${sigRes.data.cloud_name}/image/upload`, formData);
+                          setNewBanner({...newBanner, image_url: uploadRes.data.secure_url});
+                          showStatus('Image uploaded!');
+                        } catch (err) {
+                          const compressed = await compressImage(e.target.files[0]);
+                          setNewBanner({...newBanner, image_url: compressed});
+                          showStatus('Image added (local)');
+                        }
+                        setUploadingBannerImage(false);
+                      }
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Title */}
+              <input 
+                type="text" 
+                placeholder="Banner Title (e.g., Session 2026!)" 
+                className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" 
+                value={newBanner.title}
+                onChange={(e) => setNewBanner({...newBanner, title: e.target.value})}
+              />
+
+              {/* Description */}
+              <input 
+                type="text" 
+                placeholder="Description (e.g., All School Sets Ready)" 
+                className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" 
+                value={newBanner.description}
+                onChange={(e) => setNewBanner({...newBanner, description: e.target.value})}
+              />
+
+              {/* Background Color (only for text banners) */}
+              {newBanner.type === 'text' && (
+                <div>
+                  <label className="text-[9px] font-black text-gray-400 uppercase block mb-2">Background Color:</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {['pink', 'blue', 'green', 'orange', 'purple', 'gradient'].map(color => (
+                      <button
+                        key={color}
+                        onClick={() => setNewBanner({...newBanner, background_color: color})}
+                        className={`py-3 rounded-xl text-[9px] font-black uppercase ${
+                          newBanner.background_color === color 
+                            ? 'ring-2 ring-offset-2 ring-pink-500' 
+                            : ''
+                        } ${
+                          color === 'pink' ? 'bg-gradient-to-r from-pink-500 to-pink-400 text-white' :
+                          color === 'blue' ? 'bg-gradient-to-r from-blue-500 to-blue-400 text-white' :
+                          color === 'green' ? 'bg-gradient-to-r from-green-500 to-green-400 text-white' :
+                          color === 'orange' ? 'bg-gradient-to-r from-orange-500 to-orange-400 text-white' :
+                          color === 'purple' ? 'bg-gradient-to-r from-purple-500 to-purple-400 text-white' :
+                          'bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 text-white'
+                        }`}
+                      >
+                        {color}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Link Type */}
+              <div>
+                <label className="text-[9px] font-black text-gray-400 uppercase block mb-2">Link To (Optional):</label>
+                <select 
+                  className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none"
+                  value={newBanner.link_type || ''}
+                  onChange={(e) => setNewBanner({...newBanner, link_type: e.target.value || null})}
+                >
+                  <option value="">No Link</option>
+                  <option value="product">Product</option>
+                  <option value="category">Category</option>
+                  <option value="external">External URL</option>
+                </select>
+              </div>
+
+              {/* Link Value based on type */}
+              {newBanner.link_type === 'product' && (
+                <select 
+                  className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none"
+                  value={newBanner.link_value}
+                  onChange={(e) => setNewBanner({...newBanner, link_value: e.target.value})}
+                >
+                  <option value="">Select Product</option>
+                  {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              )}
+
+              {newBanner.link_type === 'category' && (
+                <select 
+                  className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none"
+                  value={newBanner.link_value}
+                  onChange={(e) => setNewBanner({...newBanner, link_value: e.target.value})}
+                >
+                  <option value="">Select Category</option>
+                  {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                </select>
+              )}
+
+              {newBanner.link_type === 'external' && (
+                <input 
+                  type="url" 
+                  placeholder="External URL (e.g., https://wa.me/919608663140)" 
+                  className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" 
+                  value={newBanner.link_value}
+                  onChange={(e) => setNewBanner({...newBanner, link_value: e.target.value})}
+                />
+              )}
+
+              {/* Button Text */}
+              {newBanner.link_type && (
+                <input 
+                  type="text" 
+                  placeholder="Button Text (e.g., Shop Now, देखें)" 
+                  className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" 
+                  value={newBanner.button_text}
+                  onChange={(e) => setNewBanner({...newBanner, button_text: e.target.value})}
+                />
+              )}
+
+              {/* Display Order */}
+              <input 
+                type="number" 
+                placeholder="Display Order (1, 2, 3...)" 
+                className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" 
+                value={newBanner.display_order}
+                onChange={(e) => setNewBanner({...newBanner, display_order: parseInt(e.target.value) || 0})}
+              />
+
+              {/* Active Toggle */}
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                <span className="text-xs font-black">Banner Active:</span>
+                <button
+                  onClick={() => setNewBanner({...newBanner, is_active: !newBanner.is_active})}
+                  className={`w-12 h-6 rounded-full transition-all ${newBanner.is_active ? 'bg-green-500' : 'bg-gray-300'} relative`}
+                >
+                  <div className={`w-5 h-5 bg-white rounded-full absolute top-0.5 transition-all ${newBanner.is_active ? 'right-0.5' : 'left-0.5'}`} />
+                </button>
+              </div>
+
+              {/* Save Button */}
+              <div className="flex gap-3">
+                <button 
+                  onClick={async () => {
+                    if (!newBanner.title) return showStatus('Title भरें!');
+                    try {
+                      if (editingBanner) {
+                        await axios.put(`${API}/banners/${editingBanner}`, newBanner);
+                        showStatus('Banner updated!');
+                      } else {
+                        await axios.post(`${API}/banners`, newBanner);
+                        showStatus('Banner added!');
+                      }
+                      setNewBanner({type: 'text', title: '', description: '', image_url: '', background_color: 'pink', link_type: null, link_value: '', button_text: '', is_active: true, display_order: 0});
+                      setEditingBanner(null);
+                      loadBanners();
+                    } catch (err) {
+                      showStatus('Error!');
+                    }
+                  }}
+                  className="flex-1 bg-gray-900 text-white font-black py-5 rounded-[2rem] text-xs uppercase tracking-widest shadow-xl active:scale-95"
+                >
+                  {editingBanner ? 'Update' : 'Add'} Banner
+                </button>
+                {editingBanner && (
+                  <button 
+                    onClick={() => {
+                      setEditingBanner(null);
+                      setNewBanner({type: 'text', title: '', description: '', image_url: '', background_color: 'pink', link_type: null, link_value: '', button_text: '', is_active: true, display_order: 0});
+                    }}
+                    className="bg-gray-200 text-gray-600 px-6 py-5 rounded-[2rem] text-xs font-black"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Banners List */}
+          <div className="space-y-3">
+            <h3 className="font-black text-xs uppercase tracking-widest text-gray-400 mb-4">All Banners</h3>
+            {banners.length === 0 && (
+              <p className="text-center text-gray-400 text-xs py-10">No banners yet</p>
+            )}
+            {banners.map(banner => {
+              const bgColors = {
+                pink: 'from-pink-500 to-pink-400',
+                blue: 'from-blue-500 to-blue-400',
+                green: 'from-green-500 to-green-400',
+                orange: 'from-orange-500 to-orange-400',
+                purple: 'from-purple-500 to-purple-400',
+                gradient: 'from-pink-500 via-purple-500 to-blue-500'
+              };
+
+              return (
+                <div key={banner.id} className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm">
+                  {/* Banner Preview */}
+                  <div className={`h-24 bg-gradient-to-r ${bgColors[banner.background_color] || bgColors.pink} p-4 text-white relative overflow-hidden`}>
+                    {banner.type === 'image' && banner.image_url && (
+                      <img src={banner.image_url} className="absolute inset-0 w-full h-full object-cover opacity-30" alt={banner.title} />
+                    )}
+                    <div className="relative z-10">
+                      <h4 className="text-sm font-black">{banner.title}</h4>
+                      <p className="text-[9px] font-bold opacity-90">{banner.description}</p>
+                    </div>
+                  </div>
+
+                  {/* Banner Details & Actions */}
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="text-[9px] font-black text-gray-400">
+                        <span className={`px-2 py-1 rounded-full ${banner.is_active ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                          {banner.is_active ? 'ACTIVE' : 'INACTIVE'}
+                        </span>
+                        <span className="ml-2">Order: {banner.display_order}</span>
+                      </div>
+                      <div className="text-[9px] font-black text-gray-400 uppercase">
+                        {banner.type === 'image' ? '🖼️ Image' : '📝 Text'}
+                      </div>
+                    </div>
+
+                    {banner.link_type && (
+                      <p className="text-[9px] text-gray-500 mb-2">🔗 {banner.link_type}: {banner.button_text || 'Link'}</p>
+                    )}
+
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          setEditingBanner(banner.id);
+                          setNewBanner({
+                            type: banner.type,
+                            title: banner.title,
+                            description: banner.description || '',
+                            image_url: banner.image_url || '',
+                            background_color: banner.background_color,
+                            link_type: banner.link_type,
+                            link_value: banner.link_value || '',
+                            button_text: banner.button_text || '',
+                            is_active: banner.is_active,
+                            display_order: banner.display_order
+                          });
+                        }}
+                        className="flex-1 bg-blue-50 text-blue-600 py-3 rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2"
+                      >
+                        <Edit className="w-3 h-3" /> Edit
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (!window.confirm('Delete this banner?')) return;
+                          try {
+                            await axios.delete(`${API}/banners/${banner.id}`);
+                            showStatus('Banner deleted!');
+                            loadBanners();
+                          } catch (err) {
+                            showStatus('Error!');
+                          }
+                        }}
+                        className="flex-1 bg-red-50 text-red-600 py-3 rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2"
+                      >
+                        <Trash2 className="w-3 h-3" /> Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
     </div>
   );
