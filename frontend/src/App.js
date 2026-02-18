@@ -949,6 +949,7 @@ const App = () => {
         {activeTab === 'Home' && renderHome()}
         {activeTab === 'Details' && renderDetails()}
         {activeTab === 'Cart' && renderCart()}
+        {activeTab === 'Category' && renderCategory()}
         {activeTab === 'Profile' && renderProfile()}
         {activeTab === 'Orders' && renderOrders()}
         {activeTab === 'Saved' && renderSaved()}
