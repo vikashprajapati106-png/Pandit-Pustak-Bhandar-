@@ -488,6 +488,44 @@ async def delete_category(category_id: str):
         raise HTTPException(status_code=404, detail="Category not found")
     return {'message': 'Category deleted'}
 
+@api_router.get("/banners")
+async def get_banners(active_only: bool = False):
+    query = {'is_active': True} if active_only else {}
+    banners = await db.banners.find(query, {'_id': 0}).sort('display_order', 1).to_list(100)
+    return banners
+
+@api_router.get("/banners/{banner_id}")
+async def get_banner(banner_id: str):
+    banner = await db.banners.find_one({'id': banner_id}, {'_id': 0})
+    if not banner:
+        raise HTTPException(status_code=404, detail="Banner not found")
+    return banner
+
+@api_router.post("/banners")
+async def create_banner(banner_data: BannerCreate):
+    banner = Banner(**banner_data.model_dump())
+    doc = banner.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.banners.insert_one(doc)
+    return banner
+
+@api_router.put("/banners/{banner_id}")
+async def update_banner(banner_id: str, banner_data: BannerCreate):
+    result = await db.banners.update_one(
+        {'id': banner_id},
+        {'$set': banner_data.model_dump()}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Banner not found")
+    return {'message': 'Banner updated'}
+
+@api_router.delete("/banners/{banner_id}")
+async def delete_banner(banner_id: str):
+    result = await db.banners.delete_one({'id': banner_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Banner not found")
+    return {'message': 'Banner deleted'}
+
 app.include_router(api_router)
 
 app.add_middleware(
