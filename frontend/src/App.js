@@ -32,7 +32,7 @@ const compressImage = (file) => {
 };
 
 const Header = ({ cartCount, setActiveTab, activeTab, onBack }) => {
-  const isSubPage = ['Details', 'Cart', 'Orders', 'Address', 'SchoolClass', 'Bills', 'Demand', 'AdminPanel', 'AdminAuth', 'Saved', 'Chat'].includes(activeTab);
+  const isSubPage = ['Details', 'Cart', 'Orders', 'Address', 'SchoolClass', 'Bills', 'Demand', 'AdminPanel', 'AdminAuth', 'Saved', 'Chat', 'Category'].includes(activeTab);
 
   return (
     <div className="bg-white p-4 sticky top-0 z-50 border-b flex justify-between items-center shadow-sm">
@@ -87,6 +87,10 @@ const App = () => {
   const [newItem, setNewItem] = useState({ name: '', price: '', old_price: '', author: '', desc: '', img: '', category: 'Books' });
   const [uploadingImage, setUploadingImage] = useState(false);
   const [adminOrders, setAdminOrders] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', icon: '' });
+  const [editingCategory, setEditingCategory] = useState(null);
 
   const sessionId = React.useMemo(() => localStorage.getItem('chat_session') || (() => {
     const id = 'session_' + Date.now();
@@ -96,6 +100,7 @@ const App = () => {
 
   useEffect(() => {
     loadProducts();
+    loadCategories();
     if (token) {
       loadUser();
     }
@@ -117,12 +122,22 @@ const App = () => {
     localStorage.setItem('recentlyViewed', JSON.stringify(recentlyViewed));
   }, [recentlyViewed]);
 
-  const loadProducts = async () => {
+  const loadProducts = async (categoryFilter = null) => {
     try {
-      const res = await axios.get(`${API}/products`);
+      const url = categoryFilter ? `${API}/products?category=${encodeURIComponent(categoryFilter)}` : `${API}/products`;
+      const res = await axios.get(url);
       setProducts(res.data);
     } catch (err) {
       console.error('Failed to load products', err);
+    }
+  };
+
+  const loadCategories = async () => {
+    try {
+      const res = await axios.get(`${API}/categories`);
+      setCategories(res.data);
+    } catch (err) {
+      console.error('Failed to load categories', err);
     }
   };
 
@@ -195,6 +210,7 @@ const App = () => {
 
   const handleBack = () => {
     if (activeTab === 'Details') { setActiveTab('Home'); setSelectedProduct(null); }
+    else if (activeTab === 'Category') { setActiveTab('Home'); setSelectedCategory(null); }
     else if (activeTab === 'AdminPanel' && adminView !== 'Menu') setAdminView('Menu');
     else if (activeTab === 'Chat') setChatOpen(false);
     else if (['Orders', 'Saved', 'Address', 'SchoolClass', 'Bills', 'Demand', 'AdminAuth', 'AdminPanel'].includes(activeTab)) setActiveTab('Profile');
