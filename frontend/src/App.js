@@ -1001,6 +1001,7 @@ const App = () => {
             { id: 'Items', label: 'Items Bar', icon: List, color: 'bg-green-400' },
             { id: 'Orders', label: 'Orders', icon: Package, color: 'bg-orange-400' },
             { id: 'Categories', label: 'Categories', icon: LayoutGrid, color: 'bg-purple-400' },
+            { id: 'Banners', label: 'Banners', icon: ImagePlus, color: 'bg-cyan-400' },
           ].map(m => (
             <div key={m.id} onClick={() => setAdminView(m.id)} className={`${m.color} p-6 rounded-[2.5rem] text-white shadow-lg active:scale-95 transition-all cursor-pointer`} data-testid={`admin-menu-${m.id}`}>
               <m.icon className="w-8 h-8 mb-2" /><h4 className="text-sm font-black tracking-tight uppercase">{m.label}</h4>
