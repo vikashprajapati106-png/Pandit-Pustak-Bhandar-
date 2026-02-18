@@ -2111,16 +2111,26 @@ const App = () => {
             { id: 'Category', icon: LayoutGrid, label: 'CATEGORY' },
             { id: 'Saved', icon: Heart, label: 'SAVED' },
             { id: 'Profile', icon: User, label: 'PROFILE' },
-            { id: 'Admin', icon: Shield, label: 'ADMIN' }
           ].map((tab) => {
-            const isActive = activeTab === tab.id || (tab.id === 'Profile' && !['Home', 'Category', 'Saved', 'Admin', 'AdminAuth', 'Cart', 'Orders', 'Address', 'Demand'].includes(activeTab)) || (activeTab === 'AdminPanel' && tab.id === 'Admin');
+            const isActive = activeTab === tab.id || (tab.id === 'Profile' && !['Home', 'Category', 'Saved', 'Admin', 'AdminAuth', 'Cart', 'Orders', 'Address', 'Demand'].includes(activeTab));
             return (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id === 'Admin' ? 'AdminAuth' : tab.id)} className={`flex flex-col items-center p-2 rounded-2xl transition-all ${isActive ? 'text-pink-500 bg-pink-50 font-black' : 'text-gray-400'}`} data-testid={`nav-${tab.id}`}>
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex flex-col items-center p-2 rounded-2xl transition-all ${isActive ? 'text-pink-500 bg-pink-50 font-black' : 'text-gray-400'}`} data-testid={`nav-${tab.id}`}>
                 <tab.icon className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.5px]' : 'stroke-[2px]'}`} />
                 <span className="text-[8px] font-black uppercase tracking-widest">{tab.label}</span>
               </button>
             );
           })}
+          {/* Admin button - Only show for phone 9608663140 */}
+          {user?.phone === '9608663140' && (
+            <button 
+              onClick={() => setActiveTab('AdminAuth')} 
+              className={`flex flex-col items-center p-2 rounded-2xl transition-all ${(activeTab === 'AdminPanel' || activeTab === 'AdminAuth') ? 'text-pink-500 bg-pink-50 font-black' : 'text-gray-400'}`} 
+              data-testid="nav-Admin"
+            >
+              <Shield className={`w-5 h-5 mb-1 ${(activeTab === 'AdminPanel' || activeTab === 'AdminAuth') ? 'stroke-[2.5px]' : 'stroke-[2px]'}`} />
+              <span className="text-[8px] font-black uppercase tracking-widest">ADMIN</span>
+            </button>
+          )}
         </div>
       )}
 
