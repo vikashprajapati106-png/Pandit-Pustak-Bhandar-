@@ -203,6 +203,13 @@ const App = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUser(res.data);
+      // Pre-fill delivery details from user profile
+      setDeliveryDetails({
+        name: res.data.name || '',
+        phone: res.data.phone || '',
+        address: res.data.addresses?.[0]?.address || '',
+        pincode: res.data.addresses?.[0]?.pincode || ''
+      });
     } catch (err) {
       console.error('Failed to load user', err);
       localStorage.removeItem('token');
@@ -391,9 +398,19 @@ const App = () => {
   };
 
   const handleOrder = async () => {
-    if (!token) {
-      showStatus('पहले लॉगिन करें!');
-      setActiveTab('Profile');
+    // Validate delivery details
+    if (!deliveryDetails.name || !deliveryDetails.phone || !deliveryDetails.address || !deliveryDetails.pincode) {
+      showStatus('कृपया सभी delivery details भरें!');
+      return;
+    }
+
+    if (deliveryDetails.phone.length !== 10) {
+      showStatus('Phone number 10 digits का होना चाहिए!');
+      return;
+    }
+
+    if (deliveryDetails.pincode.length !== 6) {
+      showStatus('Pincode 6 digits का होना चाहिए!');
       return;
     }
 
@@ -412,9 +429,14 @@ const App = () => {
         total,
         delivery_fee: delivery,
         payment_method: payMethod,
-        delivery_address: user?.addresses?.[0] || { address: 'Bakhtiarpur', name: user?.name, phone: user?.phone },
-        customer_name: user?.name || 'Customer',
-        customer_phone: user?.phone || '9608663140'
+        delivery_address: {
+          address: deliveryDetails.address,
+          pincode: deliveryDetails.pincode,
+          name: deliveryDetails.name,
+          phone: deliveryDetails.phone
+        },
+        customer_name: deliveryDetails.name,
+        customer_phone: deliveryDetails.phone
       };
 
       if (payMethod === 'UPI' && total > 100) {
@@ -435,7 +457,7 @@ const App = () => {
         loadOrders();
       }, 2000);
     } catch (err) {
-      showStatus('ऑर्डर में समस्या!');
+      showStatus(err.response?.data?.detail || 'ऑर्डर में समस्या!');
       console.error(err);
     }
   };
