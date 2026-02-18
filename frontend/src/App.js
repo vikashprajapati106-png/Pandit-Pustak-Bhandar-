@@ -1544,6 +1544,138 @@ const App = () => {
             })}
           </div>
         </div>
+      ) : adminView === 'Schools' ? (
+        <div className="space-y-4 animate-fadeIn pb-10">
+          <div className="bg-white p-6 rounded-[2.5rem] border shadow-sm">
+            <h3 className="font-black text-xs uppercase text-pink-500 mb-4">Add School</h3>
+            <div className="space-y-3">
+              <input type="text" placeholder="School Name" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newSchool.name} onChange={(e) => setNewSchool({...newSchool, name: e.target.value})} />
+              <input type="text" placeholder="Address" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newSchool.address} onChange={(e) => setNewSchool({...newSchool, address: e.target.value})} />
+              <textarea placeholder="Uniform Details" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newSchool.uniform_details} onChange={(e) => setNewSchool({...newSchool, uniform_details: e.target.value})} />
+              <button onClick={async () => {
+                if (!newSchool.name) return showStatus('Name required!');
+                await axios.post(`${API}/schools`, newSchool);
+                showStatus('School added!');
+                setNewSchool({ name: '', address: '', uniform_details: '' });
+                const res = await axios.get(`${API}/schools`);
+                setSchools(res.data);
+              }} className="w-full bg-yellow-500 text-white font-black py-4 rounded-2xl text-xs uppercase">Add School</button>
+            </div>
+          </div>
+          <div className="space-y-3">
+            {schools.map(school => (
+              <div key={school.id} className="bg-white p-4 rounded-3xl border shadow-sm">
+                <h4 className="text-sm font-black">{school.name}</h4>
+                <p className="text-[10px] text-gray-500">{school.address}</p>
+                <p className="text-[9px] text-gray-400">{school.uniform_details}</p>
+                <button onClick={async () => {
+                  await axios.delete(`${API}/schools/${school.id}`);
+                  showStatus('School deleted!');
+                  const res = await axios.get(`${API}/schools`);
+                  setSchools(res.data);
+                }} className="mt-2 bg-red-50 text-red-600 px-4 py-2 rounded-xl text-[9px] font-black uppercase">Delete</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : adminView === 'Delivery' ? (
+        <div className="space-y-4 animate-fadeIn pb-10">
+          <div className="bg-white p-6 rounded-[2.5rem] border shadow-sm">
+            <h3 className="font-black text-xs uppercase text-pink-500 mb-4">Add Delivery Zone</h3>
+            <div className="space-y-3">
+              <input type="text" placeholder="Pincode" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newZone.pincode} onChange={(e) => setNewZone({...newZone, pincode: e.target.value})} />
+              <input type="text" placeholder="Area Name" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newZone.area_name} onChange={(e) => setNewZone({...newZone, area_name: e.target.value})} />
+              <input type="number" placeholder="Delivery Charge" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newZone.delivery_charge} onChange={(e) => setNewZone({...newZone, delivery_charge: parseFloat(e.target.value)})} />
+              <button onClick={async () => {
+                if (!newZone.pincode || !newZone.area_name) return showStatus('Fill all fields!');
+                await axios.post(`${API}/delivery-zones`, newZone);
+                showStatus('Zone added!');
+                setNewZone({ pincode: '', area_name: '', delivery_charge: 0, is_active: true });
+                const res = await axios.get(`${API}/delivery-zones`);
+                setDeliveryZones(res.data);
+              }} className="w-full bg-blue-500 text-white font-black py-4 rounded-2xl text-xs uppercase">Add Zone</button>
+            </div>
+          </div>
+          <div className="space-y-3">
+            {deliveryZones.map(zone => (
+              <div key={zone.id} className="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center">
+                <div>
+                  <h4 className="text-sm font-black">{zone.area_name}</h4>
+                  <p className="text-[10px] text-gray-500">Pincode: {zone.pincode}</p>
+                  <p className="text-[10px] text-pink-600 font-black">Charge: ₹{zone.delivery_charge}</p>
+                </div>
+                <button onClick={async () => {
+                  await axios.delete(`${API}/delivery-zones/${zone.id}`);
+                  showStatus('Zone deleted!');
+                  const res = await axios.get(`${API}/delivery-zones`);
+                  setDeliveryZones(res.data);
+                }} className="bg-red-50 text-red-600 p-3 rounded-2xl"><Trash2 className="w-4 h-4" /></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : adminView === 'Settings' ? (
+        <div className="space-y-4 animate-fadeIn pb-10">
+          {settings && (
+            <div className="bg-white p-6 rounded-[2.5rem] border shadow-sm">
+              <h3 className="font-black text-xs uppercase text-pink-500 mb-4">App Settings</h3>
+              <div className="space-y-3">
+                <input type="text" placeholder="Store Name" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={settings.store_name || ''} onChange={(e) => setSettings({...settings, store_name: e.target.value})} />
+                <input type="text" placeholder="Store Address" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={settings.store_address || ''} onChange={(e) => setSettings({...settings, store_address: e.target.value})} />
+                <input type="tel" placeholder="Store Phone" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={settings.store_phone || ''} onChange={(e) => setSettings({...settings, store_phone: e.target.value})} />
+                <input type="email" placeholder="Store Email" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={settings.store_email || ''} onChange={(e) => setSettings({...settings, store_email: e.target.value})} />
+                <input type="number" placeholder="Free Delivery Above (₹)" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={settings.free_delivery_threshold || 999} onChange={(e) => setSettings({...settings, free_delivery_threshold: parseFloat(e.target.value)})} />
+                <input type="number" placeholder="Default Delivery Fee (₹)" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={settings.delivery_fee || 29} onChange={(e) => setSettings({...settings, delivery_fee: parseFloat(e.target.value)})} />
+                <textarea placeholder="About Us" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none min-h-[100px]" value={settings.about_us || ''} onChange={(e) => setSettings({...settings, about_us: e.target.value})} />
+                <textarea placeholder="Terms & Conditions" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none min-h-[100px]" value={settings.terms_conditions || ''} onChange={(e) => setSettings({...settings, terms_conditions: e.target.value})} />
+                <button onClick={async () => {
+                  await axios.put(`${API}/settings`, settings);
+                  showStatus('Settings updated!');
+                }} className="w-full bg-gray-900 text-white font-black py-4 rounded-2xl text-xs uppercase">Save Settings</button>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : adminView === 'Notifications' ? (
+        <div className="space-y-4 animate-fadeIn pb-10">
+          <h3 className="font-black text-xs uppercase text-gray-400 mb-4">All Notifications</h3>
+          {notifications.length === 0 ? (
+            <div className="text-center py-20 text-gray-400">
+              <RefreshCcw className="w-16 h-16 mx-auto mb-4 opacity-30" />
+              <p className="font-black text-xs uppercase">No Notifications</p>
+            </div>
+          ) : (
+            notifications.map(notif => (
+              <div key={notif.id} className={`bg-white p-4 rounded-3xl border shadow-sm ${notif.is_read ? 'opacity-50' : ''}`}>
+                <div className="flex justify-between items-start mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[8px] font-black px-2 py-1 rounded-full ${
+                      notif.type === 'new_order' ? 'bg-green-100 text-green-600' :
+                      notif.type === 'customer_query' ? 'bg-blue-100 text-blue-600' :
+                      notif.type === 'payment_confirmation' ? 'bg-purple-100 text-purple-600' :
+                      'bg-orange-100 text-orange-600'
+                    }`}>{notif.type.replace('_', ' ').toUpperCase()}</span>
+                  </div>
+                  <button onClick={async () => {
+                    await axios.delete(`${API}/notifications/${notif.id}`);
+                    const res = await axios.get(`${API}/notifications`);
+                    setNotifications(res.data);
+                  }} className="text-red-400"><X className="w-4 h-4" /></button>
+                </div>
+                <h4 className="text-sm font-black mb-1">{notif.title}</h4>
+                <p className="text-[10px] text-gray-500">{notif.message}</p>
+                <p className="text-[9px] text-gray-400 mt-2">{new Date(notif.created_at).toLocaleString('hi-IN')}</p>
+                {!notif.is_read && (
+                  <button onClick={async () => {
+                    await axios.put(`${API}/notifications/${notif.id}/read`);
+                    const res = await axios.get(`${API}/notifications`);
+                    setNotifications(res.data);
+                  }} className="mt-2 text-[9px] font-black text-blue-500">Mark as Read</button>
+                )}
+              </div>
+            ))
+          )}
+        </div>
       ) : null}
     </div>
   );
