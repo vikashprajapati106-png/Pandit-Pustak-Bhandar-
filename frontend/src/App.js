@@ -556,6 +556,8 @@ const App = () => {
             gradient: 'from-pink-500 via-purple-500 to-blue-500'
           };
           
+          const isImageBanner = banner.type === 'image' && banner.image_url;
+          
           return (
             <div 
               key={banner.id} 
@@ -571,16 +573,20 @@ const App = () => {
                   window.open(banner.link_value, '_blank');
                 }
               }}
-              className={`min-w-[85%] h-36 bg-gradient-to-r ${bgColors[banner.background_color] || bgColors.pink} rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left relative overflow-hidden ${banner.link_type ? 'cursor-pointer active:scale-95 transition-transform' : ''}`}
+              className={`min-w-[85%] h-36 ${isImageBanner ? 'bg-gray-900' : `bg-gradient-to-r ${bgColors[banner.background_color] || bgColors.pink}`} rounded-[2rem] p-6 text-white shadow-lg flex flex-col justify-center text-left relative overflow-hidden ${banner.link_type ? 'cursor-pointer active:scale-95 transition-transform' : ''}`}
             >
-              {banner.type === 'image' && banner.image_url && (
-                <img src={banner.image_url} className="absolute inset-0 w-full h-full object-cover opacity-30" alt={banner.title} />
+              {isImageBanner && (
+                <img src={banner.image_url} className="absolute inset-0 w-full h-full object-cover" alt={banner.title} />
               )}
               <div className="relative z-10">
-                <h2 className="text-lg font-black italic">{banner.title}</h2>
-                {banner.description && <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">{banner.description}</p>}
+                <h2 className={`text-lg font-black italic ${isImageBanner ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : ''}`}>{banner.title}</h2>
+                {banner.description && (
+                  <p className={`text-[10px] font-bold uppercase tracking-widest opacity-90 ${isImageBanner ? 'drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]' : ''}`}>
+                    {banner.description}
+                  </p>
+                )}
                 {banner.button_text && (
-                  <button className="mt-2 bg-white/20 backdrop-blur-sm px-4 py-1 rounded-full text-[9px] font-black uppercase tracking-wider border border-white/30">
+                  <button className={`mt-2 ${isImageBanner ? 'bg-white text-gray-900 shadow-lg' : 'bg-white/20 backdrop-blur-sm border border-white/30'} px-4 py-1 rounded-full text-[9px] font-black uppercase tracking-wider`}>
                     {banner.button_text}
                   </button>
                 )}
