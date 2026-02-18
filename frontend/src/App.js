@@ -889,6 +889,20 @@ const App = () => {
               )}
             </div>
 
+             {/* Delivery Details Form */}
+             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100">
+               <h4 className="text-[10px] font-black uppercase text-gray-400 mb-4 tracking-widest flex items-center gap-2">
+                 <MapPin className="w-4 h-4" /> Delivery Details
+               </h4>
+               <div className="space-y-3">
+                 <input type="text" placeholder="Your Name *" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none focus:ring-2 focus:ring-pink-200" value={deliveryDetails.name} onChange={(e) => setDeliveryDetails({...deliveryDetails, name: e.target.value})} data-testid="delivery-name" />
+                 <input type="tel" placeholder="Phone Number (10 digits) *" maxLength="10" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none focus:ring-2 focus:ring-pink-200" value={deliveryDetails.phone} onChange={(e) => setDeliveryDetails({...deliveryDetails, phone: e.target.value.replace(/\D/g, '')})} data-testid="delivery-phone" />
+                 <textarea placeholder="Full Address *" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none focus:ring-2 focus:ring-pink-200 min-h-[80px]" value={deliveryDetails.address} onChange={(e) => setDeliveryDetails({...deliveryDetails, address: e.target.value})} data-testid="delivery-address" />
+                 <input type="tel" placeholder="Pincode (6 digits) *" maxLength="6" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none focus:ring-2 focus:ring-pink-200" value={deliveryDetails.pincode} onChange={(e) => setDeliveryDetails({...deliveryDetails, pincode: e.target.value.replace(/\D/g, '')})} data-testid="delivery-pincode" />
+               </div>
+             </div>
+
+
             <div className="bg-white p-6 rounded-[2rem] shadow-xl border-t-4 border-pink-500">
               <div className="space-y-2 text-[11px] font-bold text-gray-500 mb-4 font-black">
                 <div className="flex justify-between"><span>Subtotal</span><span data-testid="subtotal">₹{cartTotal}</span></div>
