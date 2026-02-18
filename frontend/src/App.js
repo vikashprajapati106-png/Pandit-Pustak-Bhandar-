@@ -1014,8 +1014,18 @@ const App = () => {
             { id: 'Orders', label: 'Orders', icon: Package, color: 'bg-orange-400' },
             { id: 'Categories', label: 'Categories', icon: LayoutGrid, color: 'bg-purple-400' },
             { id: 'Banners', label: 'Banners', icon: ImagePlus, color: 'bg-cyan-400' },
+            { id: 'Schools', label: 'Schools', icon: School, color: 'bg-yellow-400' },
+            { id: 'Delivery', label: 'Delivery', icon: Truck, color: 'bg-blue-400' },
+            { id: 'Settings', label: 'Settings', icon: Shield, color: 'bg-gray-600' },
+            { id: 'Notifications', label: 'Notifications', icon: RefreshCcw, color: 'bg-red-400' },
           ].map(m => (
-            <div key={m.id} onClick={() => setAdminView(m.id)} className={`${m.color} p-6 rounded-[2.5rem] text-white shadow-lg active:scale-95 transition-all cursor-pointer`} data-testid={`admin-menu-${m.id}`}>
+            <div key={m.id} onClick={() => {
+              setAdminView(m.id);
+              if (m.id === 'Schools') axios.get(`${API}/schools`).then(res => setSchools(res.data));
+              if (m.id === 'Delivery') axios.get(`${API}/delivery-zones`).then(res => setDeliveryZones(res.data));
+              if (m.id === 'Settings') axios.get(`${API}/settings`).then(res => setSettings(res.data));
+              if (m.id === 'Notifications') axios.get(`${API}/notifications`).then(res => setNotifications(res.data));
+            }} className={`${m.color} p-6 rounded-[2.5rem] text-white shadow-lg active:scale-95 transition-all cursor-pointer`} data-testid={`admin-menu-${m.id}`}>
               <m.icon className="w-8 h-8 mb-2" /><h4 className="text-sm font-black tracking-tight uppercase">{m.label}</h4>
             </div>
           ))}
