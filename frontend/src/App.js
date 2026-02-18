@@ -108,6 +108,12 @@ const App = () => {
   });
   const [editingBanner, setEditingBanner] = useState(null);
   const [uploadingBannerImage, setUploadingBannerImage] = useState(false);
+  const [schools, setSchools] = useState([]);
+  const [deliveryZones, setDeliveryZones] = useState([]);
+  const [settings, setSettings] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [newSchool, setNewSchool] = useState({ name: '', address: '', uniform_details: '' });
+  const [newZone, setNewZone] = useState({ pincode: '', area_name: '', delivery_charge: 0, is_active: true });
 
   const sessionId = React.useMemo(() => localStorage.getItem('chat_session') || (() => {
     const id = 'session_' + Date.now();
