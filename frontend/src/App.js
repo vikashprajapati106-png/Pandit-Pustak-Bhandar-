@@ -614,6 +614,50 @@ const App = () => {
 
         <h3 className="font-black text-sm mb-2 uppercase tracking-widest text-gray-400">Description</h3>
         <p className="text-sm text-gray-500 leading-relaxed mb-8">{selectedProduct.desc}</p>
+
+        {/* Recently Viewed Section */}
+        {recentlyViewed.length > 1 && (
+          <div className="mb-8">
+            <h3 className="font-bold text-gray-800 mb-4 text-[11px] uppercase tracking-widest flex items-center gap-2">
+              <Clock className="w-4 h-4 text-pink-500" /> हाल ही में देखे गए
+            </h3>
+            <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2">
+              {recentlyViewed.filter(p => p.id !== selectedProduct.id).slice(0, 5).map((p) => (
+                <div key={p.id} onClick={() => onProductClick(p)} className="min-w-[120px] bg-gray-50 rounded-2xl p-3 cursor-pointer active:scale-95 transition-transform border border-gray-100">
+                  <div className="w-full aspect-square bg-white rounded-xl mb-2 flex items-center justify-center overflow-hidden">
+                    <img src={p.img} className="w-full h-full object-cover" alt={p.name} />
+                  </div>
+                  <h4 className="text-[9px] font-black line-clamp-1 uppercase text-gray-700">{p.name}</h4>
+                  <p className="text-pink-600 text-[10px] font-black">₹{p.price}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Similar Products Section */}
+        <div className="mb-24">
+          <h3 className="font-bold text-gray-800 mb-4 text-[11px] uppercase tracking-widest flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-pink-500" /> समान प्रोडक्ट्स
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
+            {products
+              .filter(p => p.id !== selectedProduct.id && (p.category === selectedProduct.category || p.school === selectedProduct.school))
+              .slice(0, 4)
+              .map((prod) => (
+                <div key={prod.id} className="bg-gray-50 rounded-[2rem] p-3 border border-gray-100 active:scale-95 transition-transform">
+                  <div onClick={() => onProductClick(prod)} className="w-full aspect-square bg-white rounded-2xl mb-3 flex items-center justify-center overflow-hidden cursor-pointer">
+                    <img src={prod.img} className="w-full h-full object-cover" alt={prod.name} />
+                  </div>
+                  <h4 onClick={() => onProductClick(prod)} className="text-[10px] font-black text-gray-800 line-clamp-1 cursor-pointer uppercase">{prod.name}</h4>
+                  <div className="flex justify-between items-center mt-1">
+                    <span className="text-pink-600 text-xs font-black">₹{prod.price}</span>
+                    <button onClick={() => addToCart(prod)} className="bg-pink-100 text-pink-600 p-1.5 rounded-lg active:scale-90"><Plus className="w-3 h-3" /></button>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
       </div>
       
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 flex gap-3 z-[100] shadow-lg max-w-md mx-auto">
