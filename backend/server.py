@@ -140,6 +140,33 @@ class CategoryCreate(BaseModel):
     description: Optional[str] = None
     icon: Optional[str] = None
 
+class Banner(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    type: str = "text"  # "text" or "image"
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    background_color: str = "pink"  # pink, blue, green, orange, purple, gradient
+    link_type: Optional[str] = None  # "product", "category", "external"
+    link_value: Optional[str] = None
+    button_text: Optional[str] = None
+    is_active: bool = True
+    display_order: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BannerCreate(BaseModel):
+    type: str = "text"
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    background_color: str = "pink"
+    link_type: Optional[str] = None
+    link_value: Optional[str] = None
+    button_text: Optional[str] = None
+    is_active: bool = True
+    display_order: int = 0
+
 def create_token(user_id: str) -> str:
     payload = {
         'user_id': user_id,
