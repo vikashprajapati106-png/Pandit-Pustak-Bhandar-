@@ -695,6 +695,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Health check endpoint for Kubernetes
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for Kubernetes readiness/liveness probes"""
+    return {"status": "healthy", "service": "pustak-bazar-backend"}
+
+@app.get("/")
+async def root():
+    """Root endpoint"""
+    return {"message": "Pandit Pustak API", "status": "running"}
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
