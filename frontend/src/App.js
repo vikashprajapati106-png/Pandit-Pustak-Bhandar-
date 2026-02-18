@@ -735,6 +735,57 @@ const App = () => {
     </div>
   );
 
+  const renderCategory = () => (
+    <div className="animate-fadeIn pb-24 bg-gray-50 min-h-screen" data-testid="category-page">
+      <div className="p-4">
+        <h2 className="text-xl font-black text-gray-800 mb-6 uppercase italic">Categories</h2>
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          {categories.map(cat => (
+            <div 
+              key={cat.id} 
+              onClick={() => { setSelectedCategory(cat.name); loadProducts(cat.name); }}
+              className={`bg-white p-6 rounded-[2.5rem] shadow-sm border-2 cursor-pointer active:scale-95 transition-all ${selectedCategory === cat.name ? 'border-pink-500' : 'border-gray-100'}`}
+              data-testid={`category-${cat.id}`}
+            >
+              <div className="text-5xl mb-3 text-center">{cat.icon || '📦'}</div>
+              <h3 className="text-sm font-black text-gray-800 uppercase text-center">{cat.name}</h3>
+              {cat.description && <p className="text-[9px] text-gray-400 text-center mt-1 font-bold">{cat.description}</p>}
+            </div>
+          ))}
+        </div>
+        
+        {selectedCategory && (
+          <div className="text-left">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-gray-800 text-[11px] uppercase tracking-widest flex items-center gap-2">
+                <Star className="w-3 h-3 text-pink-500 fill-pink-500" /> {selectedCategory}
+              </h3>
+              <button onClick={() => { setSelectedCategory(null); loadProducts(); }} className="text-pink-500 text-[10px] font-black">सभी देखें</button>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {products.map(prod => (
+                <div key={prod.id} className="bg-white rounded-[2.5rem] p-3 border border-gray-100 shadow-sm active:scale-95 transition-transform">
+                  <div onClick={() => onProductClick(prod)} className="w-full aspect-square bg-gray-50 rounded-3xl mb-3 flex items-center justify-center overflow-hidden cursor-pointer">
+                    <img src={prod.img} className="w-full h-full object-cover" alt={prod.name} />
+                  </div>
+                  <h4 onClick={() => onProductClick(prod)} className="text-[10px] font-black text-gray-800 line-clamp-1 cursor-pointer uppercase">{prod.name}</h4>
+                  <div className="flex justify-between items-center mt-1">
+                    <div className="flex flex-col font-black">
+                      <span className="text-pink-600 text-xs">₹{prod.price}</span>
+                      <span className="text-[8px] text-gray-300 line-through">₹{prod.old_price || prod.price + 50}</span>
+                    </div>
+                    <button onClick={() => addToCart(prod)} className="bg-pink-100 text-pink-600 p-1.5 rounded-lg active:scale-90"><Plus className="w-4 h-4" /></button>
+                  </div>
+                  <button onClick={() => { addToCart(prod); setActiveTab('Cart'); }} className="w-full mt-3 bg-pink-500 text-white py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-md">Buy Now</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   const renderAdminPanel = () => (
     <div className="p-4 bg-gray-50 min-h-screen pb-24 text-left" data-testid="admin-panel">
       <div className="flex justify-between items-center mb-6">
