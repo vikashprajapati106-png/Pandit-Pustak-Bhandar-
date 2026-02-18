@@ -639,6 +639,11 @@ async def startup():
         }
     ]
     
+    existing_banners = await db.banners.count_documents({})
+    if existing_banners == 0:
+        await db.banners.insert_many(sample_banners)
+        logger.info("Sample banners added")
+    
     existing_cats = await db.categories.count_documents({})
     if existing_cats == 0:
         await db.categories.insert_many(sample_categories)
