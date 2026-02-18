@@ -127,6 +127,7 @@ const App = () => {
     loadProducts();
     loadCategories();
     loadBanners();
+    loadSchools();
     if (token) {
       loadUser();
     }
@@ -139,6 +140,15 @@ const App = () => {
       setRecentlyViewed(JSON.parse(savedViewed));
     }
   }, []);
+
+  const loadSchools = async () => {
+    try {
+      const res = await axios.get(`${API}/schools`);
+      setSchools(res.data);
+    } catch (err) {
+      console.error('Failed to load schools', err);
+    }
+  };
 
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
