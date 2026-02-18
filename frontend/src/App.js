@@ -633,6 +633,41 @@ const App = () => {
         </div>
       </div>
 
+      {/* Schools Section - Option 1: Icon Cards */}
+      {schools.length > 0 && (
+        <div className="px-4 mb-6 text-left">
+          <h3 className="font-bold text-gray-400 mb-3 text-[10px] uppercase tracking-widest flex items-center gap-2">
+            <School className="w-3 h-3" /> Schools
+          </h3>
+          <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2">
+            <div 
+              onClick={() => {
+                setSelectedSchoolFilter(null);
+                loadProducts();
+              }}
+              className={`min-w-[75px] bg-white rounded-[20px] p-3 border-2 cursor-pointer text-center active:scale-95 transition-transform ${!selectedSchoolFilter ? 'border-pink-500' : 'border-gray-100'}`}
+            >
+              <div className="text-3xl mb-1">🏫</div>
+              <p className="text-[9px] font-black uppercase text-gray-700">All</p>
+            </div>
+            {schools.map((school) => (
+              <div 
+                key={school.id}
+                onClick={() => {
+                  setSelectedSchoolFilter(school.name);
+                  loadProducts(null, school.name);
+                }}
+                className={`min-w-[75px] bg-white rounded-[20px] p-3 border-2 cursor-pointer text-center active:scale-95 transition-transform ${selectedSchoolFilter === school.name ? 'border-pink-500' : 'border-gray-100'}`}
+                data-testid={`school-filter-${school.id}`}
+              >
+                <div className="text-3xl mb-1">🏫</div>
+                <p className="text-[9px] font-black uppercase text-gray-700 line-clamp-2">{school.name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {recentlyViewed.length > 0 && (
         <div className="px-4 mb-6 text-left">
           <h3 className="font-bold text-gray-400 mb-3 text-[10px] uppercase tracking-widest flex items-center gap-2"><Eye className="w-3 h-3" /> हाल ही में देखे गए</h3>
