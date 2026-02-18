@@ -866,6 +866,65 @@ const App = () => {
             ))
           )}
         </div>
+      ) : adminView === 'Categories' ? (
+        <div className="space-y-4 animate-fadeIn pb-10">
+          <div className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm mb-6">
+            <h3 className="font-black text-xs uppercase tracking-widest text-pink-500 mb-4 flex items-center gap-2"><Sparkles className="w-4 h-4" /> {editingCategory ? 'Edit Category' : 'Add New Category'}</h3>
+            <div className="space-y-4">
+              <input type="text" placeholder="Category Name (हिंदी में)" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newCategory.name} onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })} data-testid="category-name" />
+              <input type="text" placeholder="Description" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newCategory.description} onChange={(e) => setNewCategory({ ...newCategory, description: e.target.value })} data-testid="category-desc" />
+              <input type="text" placeholder="Icon (emoji)" className="w-full p-4 bg-gray-50 rounded-2xl text-xs font-black outline-none" value={newCategory.icon} onChange={(e) => setNewCategory({ ...newCategory, icon: e.target.value })} data-testid="category-icon" />
+              <div className="flex gap-3">
+                <button onClick={async () => {
+                  if (!newCategory.name) return showStatus('Name भरें!');
+                  try {
+                    if (editingCategory) {
+                      await axios.put(`${API}/categories/${editingCategory}`, newCategory);
+                      showStatus('Category अपडेट हो गयी!');
+                    } else {
+                      await axios.post(`${API}/categories`, newCategory);
+                      showStatus('Category जोड़ी गयी!');
+                    }
+                    setNewCategory({ name: '', description: '', icon: '' });
+                    setEditingCategory(null);
+                    loadCategories();
+                  } catch (err) {
+                    showStatus('Error!');
+                  }
+                }} className="flex-1 bg-gray-900 text-white font-black py-5 rounded-[2rem] text-xs uppercase tracking-widest shadow-xl active:scale-95 transition-all" data-testid="save-category">{editingCategory ? 'Update' : 'Add'} Category</button>
+                {editingCategory && (
+                  <button onClick={() => { setEditingCategory(null); setNewCategory({ name: '', description: '', icon: '' }); }} className="bg-gray-200 text-gray-600 px-6 py-5 rounded-[2rem] text-xs font-black">Cancel</button>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <h3 className="font-black text-xs uppercase tracking-widest text-gray-400 mb-4">All Categories</h3>
+            {categories.map(cat => (
+              <div key={cat.id} className="bg-white p-4 rounded-3xl flex items-center justify-between border border-gray-100 shadow-sm" data-testid={`admin-category-${cat.id}`}>
+                <div className="flex items-center gap-3">
+                  <div className="text-3xl">{cat.icon || '📦'}</div>
+                  <div>
+                    <h4 className="text-[10px] font-black uppercase">{cat.name}</h4>
+                    <p className="text-gray-400 text-[9px]">{cat.description}</p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => { setEditingCategory(cat.id); setNewCategory({ name: cat.name, description: cat.description || '', icon: cat.icon || '' }); }} className="p-3 bg-blue-50 text-blue-500 rounded-2xl" data-testid={`edit-category-${cat.id}`}><Edit className="w-4 h-4" /></button>
+                  <button onClick={async () => {
+                    try {
+                      await axios.delete(`${API}/categories/${cat.id}`);
+                      showStatus('Category हटा दी गयी!');
+                      loadCategories();
+                    } catch (err) {
+                      showStatus('Error!');
+                    }
+                  }} className="p-3 bg-red-50 text-red-400 rounded-2xl" data-testid={`delete-category-${cat.id}`}><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       ) : null}
     </div>
   );
