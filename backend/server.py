@@ -596,6 +596,95 @@ async def delete_banner(banner_id: str):
         raise HTTPException(status_code=404, detail="Banner not found")
     return {'message': 'Banner deleted'}
 
+# School Management APIs
+@api_router.get("/schools")
+async def get_schools():
+    schools = await db.schools.find({}, {'_id': 0}).to_list(100)
+    return schools
+
+@api_router.post("/schools")
+async def create_school(school_data: SchoolCreate):
+    school = School(**school_data.model_dump())
+    doc = school.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.schools.insert_one(doc)
+    return school
+
+@api_router.put("/schools/{school_id}")
+async def update_school(school_id: str, school_data: SchoolCreate):
+    result = await db.schools.update_one({'id': school_id}, {'$set': school_data.model_dump()})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="School not found")
+    return {'message': 'School updated'}
+
+@api_router.delete("/schools/{school_id}")
+async def delete_school(school_id: str):
+    result = await db.schools.delete_one({'id': school_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="School not found")
+    return {'message': 'School deleted'}
+
+# Delivery Zone APIs
+@api_router.get("/delivery-zones")
+async def get_delivery_zones():
+    zones = await db.delivery_zones.find({}, {'_id': 0}).to_list(100)
+    return zones
+
+@api_router.post("/delivery-zones")
+async def create_delivery_zone(zone_data: DeliveryZoneCreate):
+    zone = DeliveryZone(**zone_data.model_dump())
+    doc = zone.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.delivery_zones.insert_one(doc)
+    return zone
+
+@api_router.delete("/delivery-zones/{zone_id}")
+async def delete_delivery_zone(zone_id: str):
+    result = await db.delivery_zones.delete_one({'id': zone_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Zone not found")
+    return {'message': 'Zone deleted'}
+
+# App Settings APIs
+@api_router.get("/settings")
+async def get_settings():
+    settings = await db.settings.find_one({}, {'_id': 0})
+    if not settings:
+        default_settings = AppSettings()
+        doc = default_settings.model_dump()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        await db.settings.insert_one(doc)
+        return default_settings
+    return settings
+
+@api_router.put("/settings")
+async def update_settings(settings_data: AppSettingsUpdate):
+    update_data = {k: v for k, v in settings_data.model_dump().items() if v is not None}
+    update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
+    result = await db.settings.update_one({}, {'$set': update_data}, upsert=True)
+    return {'message': 'Settings updated'}
+
+# Notifications APIs
+@api_router.get("/notifications")
+async def get_notifications(unread_only: bool = False):
+    query = {'is_read': False} if unread_only else {}
+    notifications = await db.notifications.find(query, {'_id': 0}).sort('created_at', -1).to_list(100)
+    return notifications
+
+@api_router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str):
+    result = await db.notifications.update_one({'id': notification_id}, {'$set': {'is_read': True}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return {'message': 'Notification marked as read'}
+
+@api_router.delete("/notifications/{notification_id}")
+async def delete_notification(notification_id: str):
+    result = await db.notifications.delete_one({'id': notification_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return {'message': 'Notification deleted'}
+
 app.include_router(api_router)
 
 app.add_middleware(
