@@ -118,6 +118,7 @@ const App = () => {
   useEffect(() => {
     loadProducts();
     loadCategories();
+    loadBanners();
     if (token) {
       loadUser();
     }
