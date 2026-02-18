@@ -127,6 +127,19 @@ class ChatMessage(BaseModel):
     session_id: str
     message: str
 
+class Category(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    description: Optional[str] = None
+    icon: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CategoryCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    icon: Optional[str] = None
+
 def create_token(user_id: str) -> str:
     payload = {
         'user_id': user_id,
@@ -393,6 +406,43 @@ async def get_wishlist(user = Depends(get_current_user)):
     ).to_list(1000)
     return products
 
+@api_router.get("/categories")
+async def get_categories():
+    categories = await db.categories.find({}, {'_id': 0}).to_list(1000)
+    return categories
+
+@api_router.get("/categories/{category_id}")
+async def get_category(category_id: str):
+    category = await db.categories.find_one({'id': category_id}, {'_id': 0})
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return category
+
+@api_router.post("/categories")
+async def create_category(category_data: CategoryCreate):
+    category = Category(**category_data.model_dump())
+    doc = category.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.categories.insert_one(doc)
+    return category
+
+@api_router.put("/categories/{category_id}")
+async def update_category(category_id: str, category_data: CategoryCreate):
+    result = await db.categories.update_one(
+        {'id': category_id},
+        {'$set': category_data.model_dump()}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return {'message': 'Category updated'}
+
+@api_router.delete("/categories/{category_id}")
+async def delete_category(category_id: str):
+    result = await db.categories.delete_one({'id': category_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return {'message': 'Category deleted'}
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -411,6 +461,37 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup():
+    sample_categories = [
+        {
+            'id': str(uuid.uuid4()),
+            'name': 'किताबें',
+            'description': 'स्कूल की किताबें',
+            'icon': '📚',
+            'created_at': datetime.now(timezone.utc).isoformat()
+        },
+        {
+            'id': str(uuid.uuid4()),
+            'name': 'स्टेशनरी',
+            'description': 'कॉपी, पेन, पेंसिल',
+            'icon': '✏️',
+            'created_at': datetime.now(timezone.utc).isoformat()
+        },
+        {
+            'id': str(uuid.uuid4()),
+            'name': 'बैग्स',
+            'description': 'स्कूल बैग',
+            'icon': '🎒',
+            'created_at': datetime.now(timezone.utc).isoformat()
+        },
+        {
+            'id': str(uuid.uuid4()),
+            'name': 'यूनिफॉर्म',
+            'description': 'स्कूल ड्रेस',
+            'icon': '👕',
+            'created_at': datetime.now(timezone.utc).isoformat()
+        }
+    ]
+    
     sample_products = [
         {
             'id': str(uuid.uuid4()),
@@ -425,7 +506,7 @@ async def startup():
             'desc': 'Class 10 ke liye sabse behtar Mathematics guide. Isme saare solved examples aur prashn hain.',
             'img': 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400',
             'school': 'DAV',
-            'category': 'Books',
+            'category': 'किताबें',
             'stock': 50,
             'created_at': datetime.now(timezone.utc).isoformat()
         },
@@ -442,11 +523,16 @@ async def startup():
             'desc': 'Official NCERT textbook jo board exams ke liye upyogi hai.',
             'img': 'https://images.unsplash.com/photo-1532012197367-9b5976263640?w=400',
             'school': 'Govt',
-            'category': 'Books',
+            'category': 'किताबें',
             'stock': 100,
             'created_at': datetime.now(timezone.utc).isoformat()
         }
     ]
+    
+    existing_cats = await db.categories.count_documents({})
+    if existing_cats == 0:
+        await db.categories.insert_many(sample_categories)
+        logger.info("Sample categories added")
     
     existing = await db.products.count_documents({})
     if existing == 0:
